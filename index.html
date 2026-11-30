@@ -23,11 +23,11 @@ h1{margin:0 auto 0 0;font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
 .tool:hover{border-color:var(--ink)}
 .genres{max-width:76rem;margin:0 auto;padding:.15rem 1.25rem .5rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
 .genres ul{list-style:none;margin:0;padding:0;display:flex;gap:1.1rem;overflow-x:auto}
-.genres li button{background:none;border:0;border-bottom:2px solid transparent;padding:.15rem 0;color:var(--muted);white-space:nowrap}
-.genres li button span{margin-left:.3rem;font-size:.85rem}
-.genres li button[aria-pressed="true"]{border-bottom-color:var(--ink);color:var(--ink);font-weight:600}
+.genres li a{display:block;text-decoration:none;border-bottom:2px solid transparent;padding:.15rem 0;color:var(--muted);white-space:nowrap}
+.genres li a span{margin-left:.3rem;font-size:.85rem}
+.genres li a[aria-current="true"]{border-bottom-color:var(--ink);color:var(--ink);font-weight:600}
 .genres label{display:flex;gap:.45rem;align-items:center;font-size:.88rem;margin-left:auto;white-space:nowrap}
-.state{font-size:.85rem;color:var(--muted)}
+.state{font-size:.85rem}
 main{max-width:76rem;margin:0 auto;padding:1.25rem 1.25rem 3rem}
 h2.sec{display:flex;align-items:baseline;gap:.7rem;margin:0 0 .75rem;padding-bottom:.35rem;border-bottom:1px solid var(--ink);font-size:1rem;font-weight:700}
 h2.sec span{font-weight:400;font-size:.85rem;color:var(--muted)}
@@ -61,7 +61,11 @@ h2.sec span{font-weight:400;font-size:.85rem;color:var(--muted)}
 .rowhead{display:flex;align-items:baseline;gap:.7rem;padding-bottom:.35rem;margin-bottom:.75rem;border-bottom:1px solid var(--ink)}
 .rowhead h2{margin:0;font-size:1rem;font-weight:700}
 .rowhead .n{color:var(--muted);font-size:.85rem}
-.rowhead .nav{margin-left:auto;display:flex;gap:.4rem}
+.rowhead .more{margin-left:auto;font-size:.88rem;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--surface);padding:.05rem .7rem}
+.rowhead .more:hover{border-color:var(--ink)}
+.back{margin:0 0 1rem;font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.75rem}
+.grid .tile{aspect-ratio:4/5}
 .rowhead .nav button{background:var(--surface);border:1px solid var(--line);padding:.05rem .65rem;font-size:.85rem}
 .rowhead .nav button:disabled{opacity:.35;cursor:default}
 .track{display:grid;grid-auto-flow:column;grid-auto-columns:15.5rem;gap:.75rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.5rem;scrollbar-width:thin}
@@ -119,7 +123,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}
 th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;border-bottom-color:var(--ink)}
 .tw{overflow-x:auto}
-@media (max-width:48rem){.hero{grid-template-columns:minmax(0,1fr)}.hero .side{grid-template-rows:none;grid-template-columns:1fr 1fr}.hero .side .tile{min-height:13rem}.tile.big{min-height:20rem}.tile.big h3{font-size:1.3rem}.track{grid-auto-columns:72%}.genres label{margin-left:0}.cgrid>*{min-height:3.4rem}.cgrid .chip{font-size:0;height:.4rem;padding:0}}
+@media (max-width:48rem){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.hero{grid-template-columns:minmax(0,1fr)}.hero .side{grid-template-rows:none;grid-template-columns:1fr 1fr}.hero .side .tile{min-height:13rem}.tile.big{min-height:20rem}.tile.big h3{font-size:1.3rem}.track{grid-auto-columns:72%}.genres label{margin-left:0}.cgrid>*{min-height:3.4rem}.cgrid .chip{font-size:0;height:.4rem;padding:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -239,6 +243,7 @@ const ITEMS=[
 {id:'d3',img:"https://times-abema.ismcdn.jp/mwimgs/d/1/1200w/img_d19ee68c55764bd743342588d04bd4f99605428.jpg",date:'2026-11-13',cat:'애니',imp:'중',title:'요술공주 밍키 신작 OVA, 11월 13일 일본 개봉',sum:'아시 프로덕션 창립 50주년 기념작으로, 32년 만의 완전 신작이다. 신주쿠 발트 9 등에서 상영한다.',src:'ABEMA TIMES',type:'매체',lang:'한국어',url:'https://times.abema.tv/ko/articles/-/10262848'}
 ];
 const CATS=['애니','만화','게임','음악','행사'];
+const SLUG={'애니':'anime','만화':'manga','게임':'game','음악':'music','행사':'event'};
 const WD=['일','월','화','수','목','금','토'];
 const S={cat:'',hi:false,flags:{},y:0,m:0,sel:''};
 try{S.flags=JSON.parse(localStorage.getItem('flags')||'{}')}catch(e){}
@@ -255,8 +260,8 @@ const visible=()=>ITEMS.filter(i=>(!S.cat||i.cat===S.cat)&&(!S.hi||i.imp==='상'
 const whenText=i=>{const a=P(i.date);if(!i.end)return `${a.getMonth()+1}월 ${a.getDate()}일 ${WD[a.getDay()]}요일`;const b=P(i.end);return `${a.getMonth()+1}월 ${a.getDate()}일부터 ${b.getMonth()+1}월 ${b.getDate()}일까지`};
 
 function renderCats(){
- $('cats').innerHTML=CATS.map(c=>{const n=ITEMS.filter(i=>i.cat===c&&(!S.hi||i.imp==='상')).length;return `<li><button data-cat="${c}" aria-pressed="${S.cat===c}">${c}<span>${n}</span></button></li>`}).join('');
- $('state').textContent=S.cat?`${S.cat}만 보는 중 · 같은 분야를 다시 누르면 모두 보기`:'';
+ $('cats').innerHTML=CATS.map(c=>{const n=ITEMS.filter(i=>i.cat===c&&(!S.hi||i.imp==='상')).length;return `<li><a href="#${SLUG[c]}" aria-current="${S.cat===c}">${c}<span>${n}</span></a></li>`}).join('');
+ $('state').innerHTML=S.cat?'<a href="#">첫 화면으로</a>':'';
 }
 function tile(i,big){
  const bad=S.flags[i.id];
@@ -265,17 +270,20 @@ function tile(i,big){
 <span class="cap"><span class="when">${whenText(i)}</span><h3>${i.title}</h3>${big?`<p class="lead">${i.sum}</p>`:''}<span class="src">${i.src}${bad?' · 이상해요 표시됨':''}</span></span></button>`;
 }
 function render(){
- const v=visible().sort(order);
+ const v=visible().sort(order);let h='';
+ if(S.cat){
+  const r=v.filter(i=>i.cat===S.cat);
+  h=`<p class="back"><a href="#">← 첫 화면</a></p><h2 class="sec">${S.cat} 소식<span>${r.length}건 · 가까운 일정부터, 지난 소식은 뒤에</span></h2>`+(r.length?`<section class="grid">${r.map(i=>tile(i)).join('')}</section>`:`<p class="empty">${S.cat} 분야에 ${S.hi?'중요도 상인 ':''}소식이 아직 없습니다.</p>`);
+  $('main').innerHTML=h;document.title=S.cat+' · 서브컬처 소식';return}
+ document.title='서브컬처 소식';
  const top=v.filter(i=>i.imp==='상'&&upcoming(i)&&!S.flags[i.id]).slice(0,3);
- let h='';
  if(top.length){h+=`<h2 class="sec">주요 뉴스<span>다가오는 중요도 상 소식</span></h2><section class="hero">${tile(top[0],true)}${top.length>1?`<div class="side">${top.slice(1).map(i=>tile(i)).join('')}</div>`:''}</section>`}
- const cats=S.cat?[S.cat]:CATS;
- h+=cats.map(c=>{const r=v.filter(i=>i.cat===c&&!top.includes(i));
-  return `<section class="row"><div class="rowhead"><h2>${c}</h2><span class="n">${r.length}건</span>${r.length>1?`<div class="nav"><button data-row="${c}" data-dir="-1" aria-label="${c} 이전">이전</button><button data-row="${c}" data-dir="1" aria-label="${c} 다음">다음</button></div>`:''}</div>${r.length?`<div class="track" id="t-${c}">${r.map(i=>tile(i)).join('')}</div>`:`<p class="empty">${top.some(i=>i.cat===c)?'이 분야 소식은 위 주요 뉴스에 있습니다.':`${c} 분야에 ${S.hi?'중요도 상인 ':''}소식이 아직 없습니다.`}</p>`}</section>`}).join('');
- h+=`<p class="legend">카드 오른쪽 위 글자는 중요도(상, 중, 하)입니다. 분야마다 가까운 일정부터 놓였고 옆으로 넘기면 지난 소식이 나옵니다. 카드를 누르면 기사가 열립니다. 사진은 원문 사이트의 이미지를 불러와 보여 줍니다.</p>`;
+ h+=CATS.map(c=>{const all=v.filter(i=>i.cat===c),r=all.filter(i=>!top.includes(i)).slice(0,5);
+  return `<section class="row"><div class="rowhead"><h2>${c}</h2><span class="n">${all.length}건</span>${all.length?`<a class="more" href="#${SLUG[c]}">더보기</a>`:''}</div>${r.length?`<div class="track">${r.map(i=>tile(i)).join('')}</div>`:`<p class="empty">${all.length?'이 분야 소식은 위 주요 뉴스에 있습니다.':`${c} 분야에 ${S.hi?'중요도 상인 ':''}소식이 아직 없습니다.`}</p>`}</section>`}).join('');
+ h+=`<p class="legend">분야마다 가까운 일정부터 5개까지 보여 주고, 나머지는 더보기에서 봅니다. 카드 오른쪽 위 글자는 중요도(상, 중, 하)입니다. 카드를 누르면 기사가 열립니다.</p>`;
  $('main').innerHTML=h;
- document.querySelectorAll('.track').forEach(t=>{const u=()=>{const b=document.querySelectorAll(`[data-row="${t.id.slice(2)}"]`);if(b.length){b[0].disabled=t.scrollLeft<=2;b[1].disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-2}};t.addEventListener('scroll',u,{passive:true});u()});
 }
+function route(){const g=Object.keys(SLUG).find(c=>'#'+SLUG[c]===location.hash);S.cat=g||'';renderCats();render();scrollTo({top:0})}
 function openArt(id){
  const i=byId(id),bad=S.flags[id];
  const a=$('art');a.dataset.g=i.cat;a.dataset.id=id;
@@ -303,9 +311,7 @@ function renderCal(){
 }
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
- if(t.dataset.cat){S.cat=S.cat===t.dataset.cat?'':t.dataset.cat;renderCats();render();scrollTo({top:0})}
- else if(t.dataset.art){openArt(t.dataset.art)}
- else if(t.dataset.row){const tr=$('t-'+t.dataset.row);tr.scrollBy({left:Number(t.dataset.dir)*tr.clientWidth*.9,behavior:'smooth'})}
+ if(t.dataset.art){openArt(t.dataset.art)}
  else if(t.dataset.flag){const id=t.dataset.flag;S.flags[id]?delete S.flags[id]:S.flags[id]=1;try{localStorage.setItem('flags',JSON.stringify(S.flags))}catch(x){}openArt(id);render()}
  else if(t.dataset.nav){const d=new Date(S.y,S.m+Number(t.dataset.nav),1);S.y=d.getFullYear();S.m=d.getMonth();renderCal()}
  else if(t.dataset.day){S.sel=t.dataset.day;renderCal()}
@@ -314,8 +320,8 @@ document.addEventListener('click',e=>{
 });
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 $('onlyHi').addEventListener('change',e=>{S.hi=e.target.checked;renderCats();render()});
-$('logdate').innerHTML='2026년 11월 30일: 화면을 뉴스형으로 바꿨습니다. 위에 주요 뉴스, 아래에 분야별로 옆으로 넘기는 사진 카드가 놓이고, 카드를 누르면 기사가 열립니다. 일정은 별도 창으로 옮겼습니다. 사진은 원문 사이트 이미지를 불러옵니다.<br>같은 날: 공식 X 계정 14개를 연결된 브라우저로 직접 확인해 새 소식 5건을 넣고 기존 6건을 고쳤습니다. 모두 27건입니다.<br>그 이전: 소식 7건을 수동 입력했습니다.';
-renderCats();render();
+$('logdate').innerHTML='2026년 11월 30일: 화면을 뉴스형으로 바꿨습니다. 위에 주요 뉴스, 아래에 분야별로 옆으로 넘기는 사진 카드가 놓이고, 카드를 누르면 기사가 열립니다. 일정은 별도 창으로 옮겼습니다. 사진은 원문 사이트 이미지를 불러옵니다.<br>같은 날: 첫 화면은 분야마다 5개까지만 보이고, 더보기를 누르면 분야별 페이지로 넘어가게 바꿨습니다.<br>같은 날: 공식 X 계정 14개를 연결된 브라우저로 직접 확인해 새 소식 5건을 넣고 기존 6건을 고쳤습니다. 모두 27건입니다.<br>그 이전: 소식 7건을 수동 입력했습니다.';
+addEventListener('hashchange',route);route();
 </script>
 </body>
 </html>
