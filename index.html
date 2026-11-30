@@ -68,8 +68,18 @@ h2.sec span{font-weight:400;font-size:.85rem;color:var(--muted)}
 .grid .tile{aspect-ratio:4/5}
 .rowhead .nav button{background:var(--surface);border:1px solid var(--line);padding:.05rem .65rem;font-size:.85rem}
 .rowhead .nav button:disabled{opacity:.35;cursor:default}
-.track{display:grid;grid-auto-flow:column;grid-auto-columns:15.5rem;gap:.75rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.5rem;scrollbar-width:thin}
+.trackwrap{position:relative}
+.track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 3rem)/5);gap:.75rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.4rem;scrollbar-width:none;cursor:grab}
+.track::-webkit-scrollbar{display:none}
+.track.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.track.dragging .tile{pointer-events:none}
+.arr{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:2.6rem;height:2.6rem;border:1px solid rgba(255,255,255,.5);background:rgba(10,12,15,.8);color:#fff;font-size:1.2rem;line-height:1;display:none}
+.arr.l{left:-.6rem}.arr.r{right:-.6rem}
+.arr.on{display:block}
+.arr:hover{background:#0a0c0f}
 .track .tile{aspect-ratio:4/5;scroll-snap-align:start}
+.track .tile h3{font-size:.98rem}
+.track .tile .cap{padding:2rem .8rem .75rem}
 .empty{color:var(--muted);margin:.25rem 0 0}
 .legend{font-size:.8rem;color:var(--muted);margin:.6rem 0 0}
 /* 대화상자 공통 */
@@ -123,7 +133,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}
 th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;border-bottom-color:var(--ink)}
 .tw{overflow-x:auto}
-@media (max-width:48rem){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.hero{grid-template-columns:minmax(0,1fr)}.hero .side{grid-template-rows:none;grid-template-columns:1fr 1fr}.hero .side .tile{min-height:13rem}.tile.big{min-height:20rem}.tile.big h3{font-size:1.3rem}.track{grid-auto-columns:72%}.genres label{margin-left:0}.cgrid>*{min-height:3.4rem}.cgrid .chip{font-size:0;height:.4rem;padding:0}}
+@media (max-width:48rem){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.hero{grid-template-columns:minmax(0,1fr)}.hero .side{grid-template-rows:none;grid-template-columns:1fr 1fr}.hero .side .tile{min-height:13rem}.tile.big{min-height:20rem}.tile.big h3{font-size:1.3rem}.track{grid-auto-columns:72%}.arr.l{left:.2rem}.arr.r{right:.2rem}.genres label{margin-left:0}.cgrid>*{min-height:3.4rem}.cgrid .chip{font-size:0;height:.4rem;padding:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -279,10 +289,22 @@ function render(){
  const top=v.filter(i=>i.imp==='상'&&upcoming(i)&&!S.flags[i.id]).slice(0,3);
  if(top.length){h+=`<h2 class="sec">주요 뉴스<span>다가오는 중요도 상 소식</span></h2><section class="hero">${tile(top[0],true)}${top.length>1?`<div class="side">${top.slice(1).map(i=>tile(i)).join('')}</div>`:''}</section>`}
  h+=CATS.map(c=>{const all=v.filter(i=>i.cat===c),r=all.filter(i=>!top.includes(i)).slice(0,5);
-  return `<section class="row"><div class="rowhead"><h2>${c}</h2><span class="n">${all.length}건</span>${all.length?`<a class="more" href="#${SLUG[c]}">더보기</a>`:''}</div>${r.length?`<div class="track">${r.map(i=>tile(i)).join('')}</div>`:`<p class="empty">${all.length?'이 분야 소식은 위 주요 뉴스에 있습니다.':`${c} 분야에 ${S.hi?'중요도 상인 ':''}소식이 아직 없습니다.`}</p>`}</section>`}).join('');
- h+=`<p class="legend">분야마다 가까운 일정부터 5개까지 보여 주고, 나머지는 더보기에서 봅니다. 카드 오른쪽 위 글자는 중요도(상, 중, 하)입니다. 카드를 누르면 기사가 열립니다.</p>`;
+  return `<section class="row"><div class="rowhead"><h2>${c}</h2><span class="n">${all.length}건</span>${all.length?`<a class="more" href="#${SLUG[c]}">더보기</a>`:''}</div>${r.length?`<div class="trackwrap"><button class="arr l" data-arr="-1" aria-label="${c} 이전 카드">‹</button><div class="track">${r.map(i=>tile(i)).join('')}</div><button class="arr r" data-arr="1" aria-label="${c} 다음 카드">›</button></div>`:`<p class="empty">${all.length?'이 분야 소식은 위 주요 뉴스에 있습니다.':`${c} 분야에 ${S.hi?'중요도 상인 ':''}소식이 아직 없습니다.`}</p>`}</section>`}).join('');
+ h+=`<p class="legend">분야마다 가까운 일정부터 5개까지 보여 주고(화면이 좁으면 화살표나 마우스로 끌어서 넘김), 나머지는 더보기에서 봅니다. 카드 오른쪽 위 글자는 중요도(상, 중, 하)입니다. 카드를 누르면 기사가 열립니다.</p>`;
  $('main').innerHTML=h;
+ document.querySelectorAll('.track').forEach(setupTrack);
 }
+function arrows(t){const w=t.parentNode;w.querySelector('.l').classList.toggle('on',t.scrollLeft>2);w.querySelector('.r').classList.toggle('on',t.scrollLeft+t.clientWidth<t.scrollWidth-2)}
+function setupTrack(t){
+ arrows(t);t.addEventListener('scroll',()=>arrows(t),{passive:true});
+ let x0=0,s0=0,down=false,moved=false;
+ t.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;x0=e.clientX;s0=t.scrollLeft});
+ t.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x0;if(!moved&&Math.abs(dx)>6){moved=true;t.classList.add('dragging');t.setPointerCapture(e.pointerId)}if(moved)t.scrollLeft=s0-dx});
+ const end=()=>{if(!down)return;down=false;if(moved){t.classList.remove('dragging');const w=t.firstElementChild.getBoundingClientRect().width+12;t.scrollTo({left:Math.round(t.scrollLeft/w)*w,behavior:'smooth'})}};
+ t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end);
+ t.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+}
+addEventListener('resize',()=>document.querySelectorAll('.track').forEach(arrows));
 function route(){const g=Object.keys(SLUG).find(c=>'#'+SLUG[c]===location.hash);S.cat=g||'';renderCats();render();scrollTo({top:0})}
 function openArt(id){
  const i=byId(id),bad=S.flags[id];
@@ -311,7 +333,8 @@ function renderCal(){
 }
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
- if(t.dataset.art){openArt(t.dataset.art)}
+ if(t.dataset.arr){const tr=t.parentNode.querySelector('.track');tr.scrollBy({left:Number(t.dataset.arr)*tr.clientWidth,behavior:'smooth'})}
+ else if(t.dataset.art){openArt(t.dataset.art)}
  else if(t.dataset.flag){const id=t.dataset.flag;S.flags[id]?delete S.flags[id]:S.flags[id]=1;try{localStorage.setItem('flags',JSON.stringify(S.flags))}catch(x){}openArt(id);render()}
  else if(t.dataset.nav){const d=new Date(S.y,S.m+Number(t.dataset.nav),1);S.y=d.getFullYear();S.m=d.getMonth();renderCal()}
  else if(t.dataset.day){S.sel=t.dataset.day;renderCal()}
