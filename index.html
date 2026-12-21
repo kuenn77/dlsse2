@@ -430,7 +430,7 @@ addEventListener('resize',()=>document.querySelectorAll('.track').forEach(arrows
 function route(){const h=location.hash,g=Object.keys(SLUG).find(c=>'#'+SLUG[c]===h);S.cat=g||'';renderCats();
  if(h.startsWith('#news/'))renderArticle(decodeURIComponent(h.slice(6)));else render();scrollTo({top:0})}
 /* 로그인·댓글: Firebase. README의 '로그인과 댓글 켜기'대로 아래 값을 채우면 켜집니다 */
-const FB={apiKey:'',authDomain:'',projectId:'',appId:''};
+const FB={apiKey:'AIzaSyDO4FInY24Gq8JxI7UYRk_7cLTyHz1jVw0',authDomain:'asdf33-f78b1.firebaseapp.com',projectId:'asdf33-f78b1',appId:'1:394998960043:web:c876166d25559eeaecccee'};
 const F={ready:false,user:null,unsub:null,aid:''};
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const idMail=v=>v.includes('@')?v.trim():v.trim().toLowerCase()+'@users.example.com';
