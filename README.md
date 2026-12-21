@@ -22,6 +22,34 @@
 
 카드를 누르면 `#news/아이디` 주소의 기사 페이지로 넘어갑니다. 뒤로 가기가 되고 주소를 공유할 수 있습니다. 본문은 `body`에 적은 문단이 나오고, 하단에 같은 분야 다른 소식이 붙습니다.
 
+## 로그인과 댓글 켜기
+
+상단바 "로그인"과 기사 아래 댓글은 Firebase(무료 Spark 요금제로 충분)로 동작합니다. 구글, 이메일, 아이디(+비밀번호) 중 편한 방식으로 가입할 수 있고, 글 읽기는 로그인 없이 됩니다.
+
+1. https://console.firebase.google.com 에서 프로젝트를 만듭니다.
+2. **Authentication → 로그인 방법**에서 `이메일/비밀번호`와 `Google`을 켭니다. **설정 → 승인된 도메인**에 `<아이디>.github.io`를 추가합니다.
+3. **Firestore Database**를 만들고(위치는 서울 `asia-northeast3` 권장) **규칙** 탭에 아래를 붙여넣어 게시합니다.
+4. **프로젝트 설정 → 내 앱 → 웹 앱(</>)**을 추가하면 나오는 `apiKey`, `authDomain`, `projectId`, `appId`를 `index.html`의 `const FB={...}`에 채워 올립니다. 이 값은 공개되어도 되고, 보안은 아래 규칙이 맡습니다.
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{d}/documents {
+    match /comments/{c} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+  }
+}
+```
+
+아이디로 만든 계정은 내부적으로 `아이디@users.example.com` 이메일로 저장되어, 비밀번호를 잃어버리면 찾을 수 없습니다. 비밀번호 찾기가 필요하면 이메일이나 구글로 가입하세요. claude.ai 미리보기에서는 동작하지 않고 GitHub Pages에서 열어야 합니다.
+
 ## 소식 고치기
 
 `index.html` 안의 `const ITEMS=[` 부분이 소식 목록입니다. 한 줄이 소식 하나이고, 항목은 다음과 같습니다.
