@@ -35,7 +35,7 @@ h2.sec span{font-weight:400;font-size:.85rem;color:var(--muted)}
 .hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:.75rem;margin-bottom:2.25rem}
 .hero .side{display:grid;gap:.75rem;grid-template-rows:1fr 1fr}
 /* 카드 뉴스: 이미지 위에 제목 */
-.tile{position:relative;display:block;width:100%;border:0;padding:0;background:#1c2228;color:#fff;text-align:left;overflow:hidden}
+.tile{text-decoration:none;position:relative;display:block;width:100%;border:0;padding:0;background:#1c2228;color:#fff;text-align:left;overflow:hidden}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .tile.noimg img{display:none}
 .tile .cap{position:absolute;left:0;right:0;bottom:0;padding:2.2rem .95rem .85rem;background:linear-gradient(to top,rgba(10,12,15,.92) 0,rgba(10,12,15,.88) 55%,rgba(10,12,15,0) 100%)}
@@ -103,6 +103,21 @@ dialog::backdrop{background:rgba(10,15,20,.6)}
 .art dl{display:grid;grid-template-columns:6rem 1fr;gap:.3rem .8rem;margin:0 0 1.1rem;font-size:.9rem}
 .art dt{color:var(--muted)}.art dd{margin:0}
 .flag{background:none;border:1px solid var(--line);padding:.1rem .8rem;font-size:.85rem;color:var(--muted)}
+.page{max-width:48rem;margin:0 auto}
+.kicker{margin:0 0 .5rem;font-size:.85rem;color:var(--muted)}
+.kicker b{background:var(--ink);color:var(--surface);padding:0 .45rem;margin-right:.4rem}
+.ptitle{margin:0 0 .5rem;font-size:1.9rem;line-height:1.35;letter-spacing:-.01em}
+.meta{margin:0 0 1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--line);color:var(--muted);font-size:.9rem}
+.pfig{margin:0 0 1.5rem;background:#1c2228;aspect-ratio:16/9;overflow:hidden}
+.pfig img{width:100%;height:100%;object-fit:cover;display:block}
+.pbody{font-size:1.05rem;line-height:1.95}
+.pbody p{margin:0 0 1.15rem}
+.pbody .note{color:var(--muted);font-size:.9rem}
+.page dl{display:grid;grid-template-columns:6rem 1fr;gap:.3rem .8rem;margin:1.5rem 0;padding:1rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:.9rem}
+.page dt{color:var(--muted)}.page dd{margin:0}
+.btn{display:inline-block;border:1px solid var(--ink);padding:.15rem .9rem;color:var(--ink);text-decoration:none;margin-right:.5rem}
+.page .sec{margin-top:2.5rem}
+@media (max-width:48rem){.ptitle{font-size:1.45rem}}
 /* 일정 */
 .calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
 .calhead button{background:none;border:1px solid var(--line);padding:.1rem .7rem;font-size:.88rem}
@@ -143,8 +158,6 @@ th{font-weight:600;border-bottom-color:var(--ink)}
 <nav class="genres" aria-label="분야 보기"><ul id="cats"></ul><span class="state" id="state"></span></nav>
 </header>
 <main id="main" aria-live="polite"></main>
-
-<dialog id="art" class="art" aria-labelledby="artTitle"></dialog>
 
 <dialog id="cal" aria-labelledby="calTitle">
 <div class="dhead"><h2 id="calTitle">일정</h2><button class="close" data-close="cal">닫기</button></div>
@@ -241,7 +254,7 @@ function imgFail(el,id){
 const ITEMS=[
 {id:'a1',img:"https://pbs.twimg.com/media/HYV4NZUaoAAoGhd?format=jpg&name=medium",date:'2026-12-02',cat:'게임',title:'젠레스 존 제로 3.4 「긴 나날의 끝자락」, 12월 2일 출시',sum:'붕괴: 스타레일 크로스오버 이벤트가 열리고, 3인 1역 S급 에이전트 선브링어가 추가된다. 사전 다운로드는 11월 30일 13:00(KST)에 열렸다.',src:'젠레스 존 제로 공식 X',type:'공식',lang:'한국어',url:'https://x.com/ZZZ_KO'},
 {id:'a2',img:"https://pbs.twimg.com/media/HYRrKcUXQAAog7_?format=jpg&name=medium",date:'2027-01-12',cat:'게임',title:'젠레스 존 제로 3.4 기간 한정 채널, 1월 12일까지',sum:'「태양을 가져온 자」 선브링어와 「은하의 운율」 로빈 한정 채널이 3.4 업데이트 후부터 2027년 1월 12일 15:59(KST)까지 열린다.',src:'젠레스 존 제로 공식 X',type:'공식',lang:'한국어',url:'https://x.com/ZZZ_KO'},
-{id:'a3',date:'2026-11-26',cat:'게임',title:'림버스 컴퍼니 신규 인격 2종, 11월 26일 추가',sum:'오트쿠튀르::르누아르 B3F 건조장 이상과 오트쿠튀르::르루주 B2F 타래둥지 그레고르가 나온다. 공식 계정의 신규 인격 안내 게시글 기준이다.',src:'림버스 컴퍼니 공식 X',type:'공식',lang:'한국어',url:'https://x.com/LimbusCompany_B/status/2124798351812202588'},
+{id:'a3',img:"https://cdn.gamemeca.com/data_center/342/885/20260918172441.jpg",date:'2026-11-26',cat:'게임',title:'림버스 컴퍼니 신규 인격 2종, 11월 26일 추가',sum:'오트쿠튀르::르누아르 B3F 건조장 이상과 오트쿠튀르::르루주 B2F 타래둥지 그레고르가 나온다. 공식 계정의 신규 인격 안내 게시글 기준이다.',src:'림버스 컴퍼니 공식 X',type:'공식',lang:'한국어',url:'https://x.com/LimbusCompany_B/status/2124798351812202588'},
 {id:'b1',img:"https://img.kai-you.net/storage/2026/03/29c2cf12-6f2a-4487-ba6b-4407757d47c2/jpg/DSC08297-2.jpg",date:'2026-12-29',end:'2026-12-31',cat:'행사',title:'코믹 마켓 109, 12월 29일부터 31일까지 3일 개최',sum:'도쿄 빅사이트에서 열린다. 빅사이트 개수 공사로 홀이 줄어든 점을 고려해 이번 겨울만 3일로 편성했고, 2027년도에는 전체 16개 홀 개최로 돌아갈 전망이라고 준비회가 설명했다.',src:'KAI-YOU',type:'매체',lang:'일본어',url:'https://kai-you.net/article/94962'},
 {id:'b2',img:"https://cimg.kgl-systems.io/camion/files/89342/ogp_lXIO.jpg?x=1280",date:'2026-12-19',end:'2026-12-20',cat:'행사',title:'점프 페스타 2027, 12월 19일과 20일 마쿠하리 메세 개최',sum:'입장은 무료지만 사전 응모와 초대제로 운영한다. 초등학생 이상은 전원 “점프 NAVI” 앱의 전자 티켓이 필요하다. 집영사가 발표했다.',src:'電撃オンライン(집영사 보도자료 게재)',type:'매체',lang:'일본어',url:'https://dengekionline.com/article/202609/89342'},
 {id:'b3',img:"https://ascii.jp/img/2026/11/07/4549098/l/640abd59e411d0f7.jpg",date:'2026-11-20',cat:'애니',title:'극장판 마법사의 밤, 11월 20일 일본 개봉',sum:'타입문의 비주얼 노벨 원작 애니메이션 영화다. 7월 7일 개봉일 발표 이벤트에서 날짜가 공개됐다.',src:'Anime News Network',type:'매체',lang:'영어',url:'https://www.animenewsnetwork.com/news/2026-07-07/witch-on-the-holy-night-anime-film-announces-november-20-premiere/.239361'},
@@ -257,8 +270,8 @@ const ITEMS=[
 {id:'f1',img:"https://pbs.twimg.com/media/HYVzhQhb0AAyQ4j?format=jpg&name=medium",date:'2026-12-01',end:'2026-12-15',cat:'게임',title:'명일방주 커널 헤드헌팅, 12월 1일부터',sum:'12월 1일 04:00부터 12월 15일 03:59까지 열린다. 안젤리나와 미즈키 등의 채용 확률이 오른다.',src:'명일방주 공식 X',type:'공식',lang:'한국어',url:'https://x.com/ArknightsKorea'},
 {id:'f2',img:"https://pbs.twimg.com/amplify_video_thumb/2126214944563900416/img/6-P6k0OAIt3VHFmU.jpg",date:'2026-11-21',cat:'게임',title:'명일방주: 엔드필드 새 버전 「뜻밖의 만남, 버섯 동산 대모험」 PV 공개',sum:'공식 계정이 다음 버전 PV를 고정 게시글로 올렸다. 게시글에서 업데이트 날짜는 확인하지 못했다.',src:'명일방주: 엔드필드 공식 X',type:'공식',lang:'한국어',url:'https://x.com/AKEndfieldKR'},
 {id:'c9',img:"https://cdn.gamemeca.com/gmdata/0001/783/147/gm695734__1.webp",date:'2026-11-13',cat:'음악',title:'블루 아카이브 5주년 기념 LP, 11월 13일 출시',sum:'LP 2장 4면 구성이고 전용 턴테이블도 함께 나온다. 2027년 달력, 미츠키요와 작곡가 인터뷰 페이퍼, 스페셜 쿠폰이 들어 있다.',src:'게임메카',type:'매체',lang:'한국어',url:'https://www.gamemeca.com/view.php?gid=1783147'},
-{id:'e1',date:'2026-11-30',cat:'게임',title:'림버스 컴퍼니 공식 방송, 11월 30일 19시',sum:'「프로젝트문, 림버스컴퍼니, 김지훈, 도상구축에 대하여」라는 제목으로 유튜브에서 생방송한다. 프로젝트문의 운영 방향, 림버스 컴퍼니와 앞으로의 창작·제작 이야기를 다룬다고 안내했다. 한국어로 진행한다.',src:'림버스 컴퍼니 공식 X',type:'공식',lang:'한국어',url:'https://x.com/LimbusCompany_B/status/2127205291897020521'},
-{id:'e2',date:'2026-11-26',cat:'게임',title:'림버스 컴퍼니, 인격 키워드 세분화와 E.G.O 시너지 업데이트 예정 안내',sum:'인격 키워드를 세분화하고 E.G.O 시너지를 손보는 업데이트를 예고하는 공지가 Steam 뉴스에 올라왔다. 세부 일정은 공지 원문에서 확인해야 한다.',src:'림버스 컴퍼니 공식 X',type:'공식',lang:'한국어',url:'https://x.com/LimbusCompany_B'},
+{id:'e1',img:"https://cdn.gamemeca.com/gmdata/0001/780/723/gm906087_pjh260918-1.webp",date:'2026-11-30',cat:'게임',title:'림버스 컴퍼니 공식 방송, 11월 30일 19시',sum:'「프로젝트문, 림버스컴퍼니, 김지훈, 도상구축에 대하여」라는 제목으로 유튜브에서 생방송한다. 프로젝트문의 운영 방향, 림버스 컴퍼니와 앞으로의 창작·제작 이야기를 다룬다고 안내했다. 한국어로 진행한다.',src:'림버스 컴퍼니 공식 X',type:'공식',lang:'한국어',url:'https://x.com/LimbusCompany_B/status/2127205291897020521'},
+{id:'e2',img:"https://cdn.gamemeca.com/data_center/342/886/20260918172441.jpg",date:'2026-11-26',cat:'게임',title:'림버스 컴퍼니, 인격 키워드 세분화와 E.G.O 시너지 업데이트 예정 안내',sum:'인격 키워드를 세분화하고 E.G.O 시너지를 손보는 업데이트를 예고하는 공지가 Steam 뉴스에 올라왔다. 세부 일정은 공지 원문에서 확인해야 한다.',body:['프로젝트 문은 공지에서 인격 키워드를 더 잘게 나누고, 그 키워드를 바탕으로 E.G.O에 여러 시너지 효과를 붙일 계획이라고 밝혔다. 어떤 인격에 어떤 E.G.O를 짝지었느냐에 따라 효과가 켜지게 해서, 덱을 짜는 폭을 넓히겠다는 설명이다.','새 키워드는 검, 대검, 둔기를 쓰는 인격과 맨손 무술가, 발도, 중갑, 차원 무기, 표준 지급 E.G.O 장비처럼 공격과 방어 수단을 가르는 갈래를 포함한다. 시너지는 기존 E.G.O에 영문판 기준 Threadspinning Tier 5를 더할 때, 그리고 앞으로 새 E.G.O를 낼 때 함께 붙는다.','적용은 한꺼번에 이뤄지지 않고 Tier 5 내용이 2주마다 순차로 업데이트된다. 바다를 소재로 한 E.G.O에는 선원(Seafarer) 키워드를 가진 인격에게 효과를 주는 식으로 설계한다. 이미 Tier 5를 받은 E.G.O는 시너지 효과만 따로 추가로 받는다.','이 글은 영문판 공지를 옮긴 페이지를 바탕으로 정리했다. 한국어 원문의 용어와 일정은 공지 원문에서 확인해야 한다.'],src:'림버스 컴퍼니 공식 X',type:'공식',lang:'한국어',url:'https://x.com/LimbusCompany_B'},
 {id:'c10',img:"https://dongnemudae.com/images/posters/PF303773.webp",date:'2026-11-15',cat:'음악',title:'프로젝트문 10주년 콘서트, 11월 15일 경희대 평화의전당',sum:'11월 15일 17시 공연이다. 프로젝트문 10주년 패스 인증자만 예매·입장할 수 있고 성인만 관람 가능하다. 티켓링크 단독 판매다.',src:'티켓링크',type:'공식',lang:'한국어',url:'https://facility.ticketlink.co.kr/help/notice/66102'},
 {id:'f3',img:"https://pbs.twimg.com/media/HYRQOwpawAA_U7v?format=jpg&name=medium",date:'2026-12-04',cat:'애니',title:'호랑이 들어와요 2기, 12월 4일 라프텔 공개',sum:'12월 3일 카툰네트워크에서 첫 방영하고, 12월 4일 라프텔에 공개된다. 오프닝 「자그만 기적」을 공개했다.',src:'라프텔 공식 X',type:'공식',lang:'한국어',url:'https://x.com/Laftel_net'},
 {id:'f4',img:"https://pbs.twimg.com/media/HYCriM8aEAA4wYn?format=jpg&name=medium",date:'2026-12-04',cat:'애니',title:'다다다!, 12월 4일부터 매주 금요일 라프텔 공개',sum:'라프텔이 12월 4일부터 매주 금요일 공개한다고 안내했다.',src:'라프텔 공식 X',type:'공식',lang:'한국어',url:'https://x.com/Laftel_net'},
@@ -355,9 +368,9 @@ function renderCats(){
 }
 function tile(i,big){
  const bad=S.flags[i.id];
- return `<button class="tile${big?' big':''}${bad?' bad':''}" data-art="${i.id}" aria-label="${i.title} 자세히 보기"><img src="${i.img||logoCard(i)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this,'${i.id}')">
+ return `<a class="tile${big?' big':''}${bad?' bad':''}" href="#news/${i.id}" draggable="false" aria-label="${i.title} 기사 읽기"><img src="${i.img||logoCard(i)}" alt="" draggable="false" loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this,'${i.id}')">
 <span class="tag"><b>${i.cat}</b><span>${relOf(i)}</span></span>
-<span class="cap"><span class="when">${whenText(i)}</span><h3>${i.title}</h3>${big?`<p class="lead">${i.sum}</p>`:''}<span class="src">${i.src}${bad?' · 이상해요 표시됨':''}</span></span></button>`;
+<span class="cap"><span class="when">${whenText(i)}</span><h3>${i.title}</h3>${big?`<p class="lead">${i.sum}</p>`:''}<span class="src">${i.src}${bad?' · 이상해요 표시됨':''}</span></span></a>`;
 }
 function render(){
  const v=visible().sort(order);let h='';
@@ -370,7 +383,7 @@ function render(){
   const news=i=>i.pub||(!tbd(i)&&P(i.date)<=T0?i.date:'');
   const top=v.filter(i=>news(i)&&!S.flags[i.id]).sort((a,b)=>news(b).localeCompare(news(a))).slice(0,3);
  if(top.length){h+=`<h2 class="sec">주요 뉴스<span>가장 최근 소식</span></h2><section class="hero">${tile(top[0],true)}${top.length>1?`<div class="side">${top.slice(1).map(i=>tile(i)).join('')}</div>`:''}</section>`}
- h+=CATS.map(c=>{const all=v.filter(i=>i.cat===c),r=all.filter(i=>!top.includes(i)).slice(0,5);
+ h+=CATS.map(c=>{const all=v.filter(i=>i.cat===c),r=all.slice(0,5);
   return `<section class="row"><div class="rowhead"><h2>${c}</h2><span class="n">${all.length}건</span>${all.length?`<a class="more" href="#${SLUG[c]}">더보기</a>`:''}</div>${r.length?`<div class="trackwrap"><button class="arr l" data-arr="-1" aria-label="${c} 이전 카드">‹</button><div class="track">${r.map(i=>tile(i)).join('')}</div><button class="arr r" data-arr="1" aria-label="${c} 다음 카드">›</button></div>`:`<p class="empty">${all.length?'이 분야 소식은 위 주요 뉴스에 있습니다.':`${c} 분야에 소식이 아직 없습니다.`}</p>`}</section>`}).join('');
  h+=`<p class="legend">분야마다 가까운 일정부터 5개까지 보여 주고(화면이 좁으면 화살표나 마우스로 끌어서 넘김), 나머지는 더보기에서 봅니다. 헤드라인은 가장 최근에 나온 소식입니다. 카드를 누르면 기사가 열립니다.</p>`;
  $('main').innerHTML=h;
@@ -387,15 +400,24 @@ function setupTrack(t){
  t.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
 }
 addEventListener('resize',()=>document.querySelectorAll('.track').forEach(arrows));
-function route(){const g=Object.keys(SLUG).find(c=>'#'+SLUG[c]===location.hash);S.cat=g||'';renderCats();render();scrollTo({top:0})}
-function openArt(id){
- const i=byId(id),bad=S.flags[id];
- const a=$('art');a.dataset.g=i.cat;a.dataset.id=id;
- a.innerHTML=`<div class="dhead"><span>${i.cat} 소식</span><button class="close" data-close="art">닫기</button></div>
-<div class="dbody" style="padding:0"><div class="band has"><img src="${i.img||logoCard(i)}" alt="" referrerpolicy="no-referrer" onerror="imgFail(this,'${i.id}')"><div class="over"><div class="tag"><b>${i.cat}</b>${relOf(i)}</div><h2 id="artTitle">${i.title}</h2><p>${whenText(i)}</p></div></div>
-<div class="text"><p>${i.sum}</p><dl><dt>출처</dt><dd><a href="${i.url}" target="_blank" rel="noopener">${i.src} 원문 보기</a></dd><dt>출처 종류</dt><dd>${i.type}</dd><dt>원문 언어</dt><dd>${i.lang}</dd></dl>
-<button class="flag" data-flag="${id}" aria-pressed="${!!bad}">${bad?'이상해요 해제':'내용이 이상해요'}</button></div></div>`;
- if(!a.open)a.showModal();
+function route(){const h=location.hash,g=Object.keys(SLUG).find(c=>'#'+SLUG[c]===h);S.cat=g||'';renderCats();
+ if(h.startsWith('#news/'))renderArticle(decodeURIComponent(h.slice(6)));else render();scrollTo({top:0})}
+function renderArticle(id){
+ const i=byId(id);
+ if(!i){$('main').innerHTML='<p class="back"><a href="#">← 첫 화면</a></p><p class="empty">없는 기사입니다.</p>';document.title='서브컬처 소식';return}
+ const bad=S.flags[id],has=i.body&&i.body.length;
+ const body=(has?i.body:[i.sum]).map(p=>`<p>${p}</p>`).join('')+(has?'':'<p class="note">이 소식은 아직 요약만 정리돼 있습니다. 자세한 내용은 아래 원문에서 확인하세요.</p>');
+ const more=ITEMS.filter(x=>x.cat===i.cat&&x.id!==id).sort(order).slice(0,4);
+ $('main').innerHTML=`<article class="page"><p class="back"><a href="#${SLUG[i.cat]}">← ${i.cat} 소식</a></p>
+<p class="kicker"><b>${i.cat}</b>${relOf(i)} · ${i.type}</p>
+<h2 class="ptitle">${i.title}</h2>
+<p class="meta">${whenText(i)}${i.pub?' · 발표 '+i.pub.replace(/-/g,'.'):''} · ${i.src}</p>
+<figure class="pfig"><img src="${i.img||logoCard(i)}" alt="" referrerpolicy="no-referrer" onerror="imgFail(this,'${i.id}')"></figure>
+<div class="pbody">${body}</div>
+<dl><dt>일정</dt><dd>${whenText(i)}</dd><dt>출처</dt><dd>${i.src}</dd><dt>출처 종류</dt><dd>${i.type}</dd><dt>원문 언어</dt><dd>${i.lang}</dd></dl>
+<p><a class="btn" href="${i.url}" target="_blank" rel="noopener">원문 보기</a><button class="flag" data-flag="${id}" aria-pressed="${!!bad}">${bad?'이상해요 해제':'내용이 이상해요'}</button></p>
+<h2 class="sec">${i.cat} 다른 소식</h2><section class="grid">${more.map(x=>tile(x)).join('')}</section></article>`;
+ document.title=i.title+' · 서브컬처 소식';
 }
 function renderCal(){
  const y=S.y,m=S.m,first=new Date(y,m,1),days=new Date(y,m+1,0).getDate();
@@ -418,15 +440,15 @@ function renderCal(){
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.arr){const tr=t.parentNode.querySelector('.track');tr.scrollBy({left:Number(t.dataset.arr)*tr.clientWidth,behavior:'smooth'})}
- else if(t.dataset.art){openArt(t.dataset.art)}
- else if(t.dataset.flag){const id=t.dataset.flag;S.flags[id]?delete S.flags[id]:S.flags[id]=1;try{localStorage.setItem('flags',JSON.stringify(S.flags))}catch(x){}openArt(id);render()}
+ else if(t.dataset.art){$('cal').close();location.hash='#news/'+t.dataset.art}
+ else if(t.dataset.flag){const id=t.dataset.flag;S.flags[id]?delete S.flags[id]:S.flags[id]=1;try{localStorage.setItem('flags',JSON.stringify(S.flags))}catch(x){}renderArticle(id)}
  else if(t.dataset.nav){const d=new Date(S.y,S.m+Number(t.dataset.nav),1);S.y=d.getFullYear();S.m=d.getMonth();renderCal()}
  else if(t.dataset.day){S.sel=t.dataset.day;renderCal()}
  else if(t.dataset.open){if(t.dataset.open==='cal'){if(!S.sel)S.sel=K(T0);renderCal()}$(t.dataset.open).showModal()}
  else if(t.dataset.close){$(t.dataset.close).close()}
 });
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
-$('logdate').innerHTML='2026년 12월 21일: 새 소식 10건을 넣고 2건을 고쳤습니다. 모두 37건입니다.<br>같은 날: 음악 소식 3건을 더 넣어 모두 40건입니다.<br>같은 날: 날짜가 정해지지 않은 소식도 넣을 수 있게 하고, 장송의 프리렌 3기 소식을 더해 모두 41건입니다.<br>같은 날: 중요도 표시를 없애고, 헤드라인을 최근 소식으로 바꾸고, 애니 소식 12건을 더해 모두 53건입니다.<br>같은 날: 점프 페스타 2027 발표를 중심으로 20건을 더해 모두 73건입니다.<br>같은 날: 국내 행사와 공연, 게임, 점프 외 애니 14건을 더해 모두 87건입니다.<br>2026년 11월 30일: 화면을 뉴스형으로 바꿨습니다. 위에 주요 뉴스, 아래에 분야별로 옆으로 넘기는 사진 카드가 놓이고, 카드를 누르면 기사가 열립니다. 일정은 별도 창으로 옮겼습니다. 사진은 원문 사이트 이미지를 불러옵니다.<br>같은 날: 첫 화면은 분야마다 5개까지만 보이고, 더보기를 누르면 분야별 페이지로 넘어가게 바꿨습니다.<br>같은 날: 공식 X 계정 14개를 연결된 브라우저로 직접 확인해 새 소식 5건을 넣고 기존 6건을 고쳤습니다. 모두 27건입니다.<br>그 이전: 소식 7건을 수동 입력했습니다.';
+$('logdate').innerHTML='같은 날: 카드를 누르면 팝업 대신 기사 페이지(#news/…)가 열리게 바꿨습니다. 만화 분야에서 주요 뉴스와 겹친 카드가 빠지던 문제를 고치고, 림버스 컴퍼니 카드 3건의 사진을 넣었습니다.<br>2026년 12월 21일: 새 소식 10건을 넣고 2건을 고쳤습니다. 모두 37건입니다.<br>같은 날: 음악 소식 3건을 더 넣어 모두 40건입니다.<br>같은 날: 날짜가 정해지지 않은 소식도 넣을 수 있게 하고, 장송의 프리렌 3기 소식을 더해 모두 41건입니다.<br>같은 날: 중요도 표시를 없애고, 헤드라인을 최근 소식으로 바꾸고, 애니 소식 12건을 더해 모두 53건입니다.<br>같은 날: 점프 페스타 2027 발표를 중심으로 20건을 더해 모두 73건입니다.<br>같은 날: 국내 행사와 공연, 게임, 점프 외 애니 14건을 더해 모두 87건입니다.<br>2026년 11월 30일: 화면을 뉴스형으로 바꿨습니다. 위에 주요 뉴스, 아래에 분야별로 옆으로 넘기는 사진 카드가 놓이고, 카드를 누르면 기사가 열립니다. 일정은 별도 창으로 옮겼습니다. 사진은 원문 사이트 이미지를 불러옵니다.<br>같은 날: 첫 화면은 분야마다 5개까지만 보이고, 더보기를 누르면 분야별 페이지로 넘어가게 바꿨습니다.<br>같은 날: 공식 X 계정 14개를 연결된 브라우저로 직접 확인해 새 소식 5건을 넣고 기존 6건을 고쳤습니다. 모두 27건입니다.<br>그 이전: 소식 7건을 수동 입력했습니다.';
 addEventListener('hashchange',route);route();
 </script>
 </body>
