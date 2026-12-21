@@ -117,6 +117,19 @@ dialog::backdrop{background:rgba(10,15,20,.6)}
 .page dt{color:var(--muted)}.page dd{margin:0}
 .btn{display:inline-block;border:1px solid var(--ink);padding:.15rem .9rem;color:var(--ink);text-decoration:none;margin-right:.5rem}
 .page .sec{margin-top:2.5rem}
+.cmts #cmt{margin-top:1rem}
+#login{width:min(24rem,calc(100vw - 2rem))}
+.lf{display:grid;gap:.8rem}.lf [hidden]{display:none}
+.lf label{display:grid;gap:.25rem;font-size:.9rem}
+.lf input,#ctext{font:inherit;padding:.4rem .55rem;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.lmode{display:flex;gap:.4rem;margin:0}
+.lmode button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.err{color:#c0392b;margin:0;min-height:1.2em;font-size:.88rem}
+#ctext{width:100%;background:var(--surface)}
+.clist{list-style:none;margin:1rem 0 0;padding:0}
+.clist li{padding:.8rem 0;border-bottom:1px solid var(--line)}
+.clist p{margin:.3rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.clist time{color:var(--muted);font-size:.8rem;margin:0 .4rem}
 @media (max-width:48rem){.ptitle{font-size:1.45rem}}
 /* 일정 */
 .calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
@@ -154,7 +167,7 @@ th{font-weight:600;border-bottom-color:var(--ink)}
 </head>
 <body>
 <header class="top">
-<div class="bar"><h1>서브컬처 소식</h1><button class="tool" data-open="cal" aria-haspopup="dialog">일정</button><button class="tool" data-open="notice" aria-haspopup="dialog">공지</button></div>
+<div class="bar"><h1>서브컬처 소식</h1><button class="tool" data-open="cal" aria-haspopup="dialog">일정</button><button class="tool" data-open="notice" aria-haspopup="dialog">공지</button><button class="tool" id="loginBtn">로그인</button></div>
 <nav class="genres" aria-label="분야 보기"><ul id="cats"></ul><span class="state" id="state"></span></nav>
 </header>
 <main id="main" aria-live="polite"></main>
@@ -234,6 +247,20 @@ th{font-weight:600;border-bottom-color:var(--ink)}
 </div>
 </dialog>
 
+<dialog id="login" aria-labelledby="loginTitle">
+<div class="dhead"><h2 id="loginTitle">로그인</h2><button class="close" data-close="login">닫기</button></div>
+<div class="dbody"><form id="lf" class="lf">
+<p class="lmode"><button type="button" class="flag" data-mode="in" aria-pressed="true">로그인</button><button type="button" class="flag" data-mode="up" aria-pressed="false">가입</button></p>
+<label>아이디 또는 이메일<input id="lid" autocomplete="username" required></label>
+<label id="lnickw" hidden>닉네임<input id="lnick" maxlength="20"></label>
+<label>비밀번호 (6자 이상)<input id="lpw" type="password" autocomplete="current-password" required minlength="6"></label>
+<p class="err" id="lerr" role="alert"></p>
+<button class="btn" id="lgo">로그인</button>
+<button type="button" class="btn" id="lgoogle">구글로 계속하기</button>
+<p class="empty" id="lhint">아이디는 영문 소문자, 숫자, _ . - 3~20자입니다. 아이디로 만든 계정은 비밀번호를 잃어버리면 찾을 수 없습니다.</p>
+</form></div>
+</dialog>
+
 <script>
 /* 이미지가 없거나 안 뜰 때: 우회 주소로 한 번 더 시도하고, 그래도 안 되면 작품 이름 카드 */
 function logoCard(i){
@@ -293,7 +320,7 @@ const ITEMS=[
 {id:'s2',img:"https://pbs.twimg.com/media/HYGZqPUaoAAXjil?format=jpg&name=medium",date:'2027-02-13',cat:'음악',title:'명일방주 애니메이션 오케스트라 콘서트 서울 공연',sum:'광운대학교 동해문화예술관에서 낮과 저녁 두 차례 열린다. 주제가를 부른 ReoNa와 이토키 하나가 특별 게스트로 출연한다. 예매는 티켓링크.',src:'경향게임스',type:'매체',lang:'한국어',url:'https://www.khgames.co.kr/news/articleView.html?idxno=310809'},
 {id:'s3',img:"https://cdn.imweb.me/thumbnail/20261016/dbbf9499685ea.jpg",date:'2027-01-14',end:'2027-01-17',cat:'음악',title:'요네즈 켄시 내한공연, 1월 14일·16일·17일',sum:'인스파이어 아레나에서 열린다. 14일은 19:30, 16일과 17일은 19:00 시작이며 예매처는 NOL이다. 15일은 공연이 없다.',src:'페스티벌라이프',type:'매체',lang:'한국어',url:'https://festivallife.kr/concert_k/?bmode=view&idx=175123980'},
 {id:'u1',img:'https://static.animecorner.me/2026/03/1774620273-af4f10b0211d1e33831fee11e7bef32c.png',date:'2027-10',cat:'애니',title:'장송의 프리렌 3기 【황금향 편】, 2027년 10월 방영 예정',sum:'일본 닛폰 TV 계열에서 방영한다. 칠붕현 황금향의 마하트가 등장한다. 정확한 방영 시작일과 시간은 아직 발표되지 않았다.',src:'장송의 프리렌 애니 공식 X',type:'공식',lang:'일본어',url:'https://x.com/Anime_Frieren/status/2037536906846883910'},
-{id:'n1',img:"https://img.youtube.com/vi/p8uEJBTwXoc/hqdefault.jpg",date:'2027-10',pub:'2026-12-19',cat:'애니',title:'주술회전 4기 「사멸회유 후편」, 2027년 10월 방송',sum:'점프 페스타 2027에서 방송 시기와 PV 1탄이 공개됐다. 쿠루스 하나는 코시미즈 아미, 천사는 사와시로 미유키가 맡는다.',src:'주술회전 애니 공식 사이트',type:'공식',lang:'일본어',url:'https://jujutsukaisen.jp/news/'},
+{id:'n1',img:"https://img.youtube.com/vi/p8uEJBTwXoc/hqdefault.jpg",date:'2027-10',pub:'2026-12-19',cat:'애니',title:'주술회전 4기 「사멸회유 후편」, 2027년 10월 방송',sum:'점프 페스타 2027에서 방송 시기와 PV 1탄이 공개됐다. 쿠루스 하나는 코시미즈 아미, 천사는 사와시로 미유키가 맡는다.',body:['주술회전 4기는 「사멸회유 후편」을 다룬다. 점프 페스타 2027 무대에서 방송 시기가 2027년 10월로 공개됐고, 첫 PV도 함께 나왔다.','제작은 전작에 이어 MAPPA가 맡는다. 감독은 사토 타케루, 총감독은 고쇼조노 쇼타다. 점프 페스타는 12월 19일과 20일 지바 마쿠하리 메세에서 열린 집영사의 연례 행사다.','쿠루스 하나와 천사 역 성우는 소식 요약대로 코시미즈 아미와 사와시로 미유키다. 정확한 첫 방송일과 방송 채널은 이 시점에 따로 확인되지 않았다.'],src:'주술회전 애니 공식 사이트',type:'공식',lang:'일본어',url:'https://jujutsukaisen.jp/news/'},
 {id:'n2',img:"https://img.youtube.com/vi/FN42T38Ok4k/hqdefault.jpg",date:'2027',pub:'2026-12-20',cat:'애니',title:'체인소 맨 「자객편」, 2027년 여름 TV 애니 방송',sum:'점프 페스타 2027에서 새 PV와 추가 성우가 함께 공개됐다. 방송 시기는 2027년 여름이다.',src:'마이나비 뉴스',type:'매체',lang:'일본어',url:'https://news.mynavi.jp/article/20261220-5575207/'},
 {id:'n3',img:"https://static.animecorner.me/2026/12/1797741642-e2846419511912f55ec95419ad933898.png",date:'2027-07',pub:'2026-12-20',cat:'애니',title:'단다단 3기, 2027년 7월 방송',sum:'점프 페스타 2027에서 발표됐다.',src:'코믹 나탈리',type:'매체',lang:'일본어',url:'https://natalie.mu/comic/news/703622'},
 {id:'n4',img:"https://static.animecorner.me/2026/12/1797742806-92eaa9c595067deb687472d7665b5fee.png",date:'2028',pub:'2026-12-20',cat:'애니',title:'단다단 극장판, 2028년 공개 결정',sum:'점프 페스타 2027에서 발표됐다.',src:'코믹 나탈리',type:'매체',lang:'일본어',url:'https://natalie.mu/comic/news/703622'},
@@ -307,7 +334,7 @@ const ITEMS=[
 {id:'n12',img:"https://animeanime.jp/imgs/zoom/968254.jpg",date:'2027-01-09',cat:'애니',title:'더 페이블 2기, 1월 9일 방송 시작',sum:'닛폰 TV 계열에서 방송한다.',src:'모노가타리스트',type:'매체',lang:'일본어',url:'https://monogatarist.com/winter-anime-2027-january-list/'},
 {id:'j0',img:"https://static.animecorner.me/2026/12/1797650008-7dd19b669565833695ae5b1aba4a148c.png",date:'2027-04',pub:'2026-12-19',cat:'애니',title:'카구라바치 애니, 2027년 4월 방영',sum:'새 PV와 비주얼 공개. 스와베 준이치가 소죠 겐이치 역으로 합류한다.',src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
 {id:'j1',img:"https://static.animecorner.me/2026/12/1797653258-29cc1a801677f469f4fbdeff75be4f13.png",date:'2027-04',pub:'2026-12-19',cat:'애니',title:'망각 배터리 2기, 2027년 4월 방영',sum:'키 비주얼과 추가 성우 4명이 공개됐다.',src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
-{id:'j2',img:"https://img.youtube.com/vi/rgiV8JmE8hQ/hqdefault.jpg",date:'2027-10',pub:'2026-12-20',cat:'애니',title:'월드 트리거 리부트, 2027년 10월 방영',sum:'티저 PV가 공개됐다.',src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
+{id:'j2',img:"https://img.youtube.com/vi/rgiV8JmE8hQ/hqdefault.jpg",date:'2027-10',pub:'2026-12-20',cat:'애니',title:'월드 트리거 리부트, 2027년 10월 방영',sum:'티저 PV가 공개됐다.',body:['월드 트리거 리부트는 이미 제작이 알려진 1기 리부트 작품이다. 점프 페스타 2027에서 방영 시기가 2027년 10월로 공개됐고, PV도 처음 나왔다.','점프 페스타는 12월 19일과 20일 마쿠하리 메세에서 열린 집영사의 연례 행사로, 여러 점프 작품의 새 소식이 무대와 온라인 방송으로 공개된다. 이번 리부트의 정확한 첫 방송일과 방송 채널은 아직 확인되지 않았다.'],src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
 {id:'j3',img:"https://static.animecorner.me/2026/12/1797743595-58ded82248249a5475450e3f73664d08.jpg",date:'2027-10',pub:'2026-12-20',cat:'애니',title:'SPY×FAMILY 4기, 2027년 10월 방영',sum:'기념 비주얼이 함께 공개됐다.',src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
 {id:'j4',img:"https://img.youtube.com/vi/tbMEC689ZVI/hqdefault.jpg",date:'2027-07',pub:'2026-12-20',cat:'애니',title:'다크 개더링 2기, 2027년 7월 방영',sum:'「교토 작전」편 티저 PV가 공개됐다.',src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
 {id:'j5',img:"https://static.animecorner.me/2026/12/1797649880-46fb73697ea7b2dd0e80c48c806659ac.png",date:'2027',pub:'2026-12-19',cat:'애니',title:'팬텀 버스터즈 애니, 2027년 방영',sum:'캐릭터 PV와 비주얼이 공개됐다.',src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
@@ -315,7 +342,7 @@ const ITEMS=[
 {id:'j7',img:"https://static.animecorner.me/2026/12/1797658469-87d475e6c0f105f2c3de43ae181cc5d7.png",date:'2027',pub:'2026-12-19',cat:'애니',title:'괴수 8호 극장판, 2027년 공개',sum:'캐릭터 비주얼이 공개됐다.',src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
 {id:'j8',img:"https://img.youtube.com/vi/uOzeiNsBN4g/hqdefault.jpg",date:'2027-06-04',pub:'2026-12-20',cat:'애니',title:'극장판 하이큐!! VS 작은 거인, 2027년 6월 4일 일본 개봉',sum:'본 예고편이 공개됐다.',src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
 {id:'j9',img:"https://img.youtube.com/vi/civowa4OAF8/hqdefault.jpg",date:'2027-08-06',pub:'2026-12-20',cat:'애니',title:'ONE PIECE FILM GOD VALLEY, 2027년 8월 6일 일본 개봉',sum:'티저 영상이 처음 공개됐다.',src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
-{id:'j10',img:"https://img.youtube.com/vi/CLBcMyp377c/hqdefault.jpg",date:'',pub:'2026-12-19',cat:'애니',title:'나의 히어로 아카데미아 신작 극장판 제작 발표',sum:'발표 PV가 공개됐다. 개봉 시기는 미정이다.',src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
+{id:'j10',img:"https://img.youtube.com/vi/CLBcMyp377c/hqdefault.jpg",date:'',pub:'2026-12-19',cat:'애니',title:'나의 히어로 아카데미아 신작 극장판 제작 발표',sum:'발표 PV가 공개됐다. 개봉 시기는 미정이다.',body:['나의 히어로 아카데미아 신작 극장판 제작이 점프 페스타 2027에서 발표됐다. 발표 PV가 함께 공개됐고, 작품은 10주년 기념 프로젝트를 이어 가고 있다.','개봉 시기, 줄거리, 제작진은 이 시점에 발표되지 않았다. 확인되는 대로 이 페이지를 채워야 한다.'],src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
 {id:'j11',img:"https://animeanime.jp/imgs/zoom/965251.jpg",date:'2027-01-09',pub:'2026-12-19',cat:'애니',title:'마슐 3기, 1월 9일 방영 시작',sum:'신작 PV와 주제가가 공개됐다.',src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
 {id:'j12',img:"https://img.youtube.com/vi/23IGCk5eR1w/hqdefault.jpg",date:'2027-01-09',pub:'2026-12-19',cat:'음악',title:'마슐 3기 주제가: HANA(OP), Pilaf Alien(ED)',sum:'OP는 「I’m not the Villain」, ED는 「GU-PAN」이다.',src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
 {id:'j13',img:"https://img.youtube.com/vi/xTfYOaa6gck/hqdefault.jpg",date:'2027-01-09',pub:'2026-12-20',cat:'음악',title:'아카네 이야기 2기 주제가는 SUPER BEAVER',sum:'오프닝과 엔딩을 모두 맡는다.',src:'Anime Corner',type:'매체',lang:'영어',url:'https://animecorner.me/jump-festa-2027-all-announcements-and-highlights/'},
@@ -402,6 +429,48 @@ function setupTrack(t){
 addEventListener('resize',()=>document.querySelectorAll('.track').forEach(arrows));
 function route(){const h=location.hash,g=Object.keys(SLUG).find(c=>'#'+SLUG[c]===h);S.cat=g||'';renderCats();
  if(h.startsWith('#news/'))renderArticle(decodeURIComponent(h.slice(6)));else render();scrollTo({top:0})}
+/* 로그인·댓글: Firebase. README의 '로그인과 댓글 켜기'대로 아래 값을 채우면 켜집니다 */
+const FB={apiKey:'',authDomain:'',projectId:'',appId:''};
+const F={ready:false,user:null,unsub:null,aid:''};
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const idMail=v=>v.includes('@')?v.trim():v.trim().toLowerCase()+'@users.example.com';
+const ERR={'auth/invalid-credential':'아이디나 비밀번호가 맞지 않습니다.','auth/wrong-password':'아이디나 비밀번호가 맞지 않습니다.','auth/user-not-found':'아이디나 비밀번호가 맞지 않습니다.','auth/email-already-in-use':'이미 있는 아이디입니다.','auth/weak-password':'비밀번호는 6자 이상이어야 합니다.','auth/invalid-email':'이메일 형식이 맞지 않습니다.','auth/operation-not-allowed':'Firebase에서 이 로그인 방식이 꺼져 있습니다.','auth/popup-closed-by-user':'','auth/unauthorized-domain':'Firebase 승인된 도메인에 이 주소를 추가해야 합니다.','auth/too-many-requests':'시도가 너무 많습니다. 잠시 뒤에 다시 해 주세요.'};
+function loginBtn(){$('loginBtn').textContent=F.user?(F.user.displayName||'내 계정')+' · 로그아웃':'로그인'}
+async function fbInit(){
+ if(!FB.apiKey||!FB.projectId)return;
+ const b='https://www.gstatic.com/firebasejs/10.12.2/';
+ const [A,Au,Fs]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
+ F.Au=Au;F.Fs=Fs;F.auth=Au.getAuth(A.initializeApp(FB));F.db=Fs.getFirestore(F.auth.app);F.ready=true;
+ Au.onAuthStateChanged(F.auth,u=>{F.user=u;loginBtn();if(location.hash.startsWith('#news/'))loadComments(decodeURIComponent(location.hash.slice(6)))});
+}
+let lmode='in';
+function setMode(m){lmode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('lnickw').hidden=m!=='up';$('lgo').textContent=m==='up'?'가입하기':'로그인';$('lpw').autocomplete=m==='up'?'new-password':'current-password';$('lerr').textContent=''}
+$('loginBtn').onclick=()=>{if(F.user){F.Au.signOut(F.auth);return}setMode('in');$('lerr').textContent=FB.apiKey?'':'로그인 기능이 아직 연결되지 않았습니다. (README 참고)';$('login').showModal()};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+async function authGo(fn){$('lerr').textContent='';try{await fn();$('login').close()}catch(e){$('lerr').textContent=ERR[e.code]??'실패했습니다. ('+(e.code||e.message)+')'}}
+$('lf').onsubmit=e=>{e.preventDefault();if(!F.ready){$('lerr').textContent='로그인 기능이 아직 연결되지 않았습니다.';return}
+ const id=$('lid').value.trim(),pw=$('lpw').value,A=F.Au;
+ if(!id.includes('@')&&!/^[a-z0-9_.-]{3,20}$/.test(id.toLowerCase())){$('lerr').textContent='아이디는 영문 소문자, 숫자, _ . - 3~20자입니다.';return}
+ authGo(async()=>{if(lmode==='up'){const c=await A.createUserWithEmailAndPassword(F.auth,idMail(id),pw);await A.updateProfile(c.user,{displayName:$('lnick').value.trim()||id.split('@')[0]});F.user=F.auth.currentUser;loginBtn();if(F.aid)loadComments(F.aid)}else await A.signInWithEmailAndPassword(F.auth,idMail(id),pw)})};
+$('lgoogle').onclick=()=>{if(!F.ready){$('lerr').textContent='로그인 기능이 아직 연결되지 않았습니다.';return}authGo(()=>F.Au.signInWithPopup(F.auth,new F.Au.GoogleAuthProvider()))};
+function loadComments(id){
+ const box=$('cmt');if(!box)return;F.aid=id;
+ if(F.unsub){F.unsub();F.unsub=null}
+ if(!F.ready){box.innerHTML=`<p class="empty">${FB.apiKey?'댓글을 불러오는 중입니다.':'댓글 기능은 아직 연결되지 않았습니다. (README의 “로그인과 댓글 켜기” 참고)'}</p>`;return}
+ const{collection,query,where,onSnapshot}=F.Fs;
+ box.innerHTML=`<div>${F.user?`<textarea id="ctext" maxlength="1000" rows="3" placeholder="댓글을 남기세요"></textarea><p><button class="btn" id="cpost">댓글 쓰기</button></p>`:`<p class="empty">댓글을 쓰려면 <button class="flag" id="cneed">로그인</button>하세요.</p>`}</div><ul class="clist" id="clist"></ul>`;
+ F.unsub=onSnapshot(query(collection(F.db,'comments'),where('aid','==',id)),snap=>{
+  const r=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts?b.ts.seconds:9e9)-(a.ts?a.ts.seconds:9e9));
+  $('clist').innerHTML=r.length?r.map(c=>`<li><b>${esc(c.name)}</b><time>${c.ts?new Date(c.ts.seconds*1000).toLocaleString('ko-KR'):'방금'}</time>${F.user&&F.user.uid===c.uid?`<button class="flag" data-cdel="${c.id}">삭제</button>`:''}<p>${esc(c.text)}</p></li>`).join(''):'<li class="empty">아직 댓글이 없습니다.</li>'},
+  e=>{$('clist').innerHTML='<li class="empty">댓글을 불러오지 못했습니다. ('+esc(e.code||'')+')</li>'});
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b||!F.ready)return;
+ if(b.id==='cneed'){setMode('in');$('lerr').textContent='';$('login').showModal()}
+ else if(b.id==='cpost'){const t=$('ctext').value.trim();if(!t)return;b.disabled=true;
+  try{await F.Fs.addDoc(F.Fs.collection(F.db,'comments'),{aid:F.aid,uid:F.user.uid,name:F.user.displayName||'이름 없음',text:t,ts:F.Fs.serverTimestamp()});$('ctext').value=''}catch(x){alert('댓글을 올리지 못했습니다. ('+(x.code||x.message)+')')}b.disabled=false}
+ else if(b.dataset.cdel&&confirm('이 댓글을 지울까요?'))F.Fs.deleteDoc(F.Fs.doc(F.db,'comments',b.dataset.cdel)).catch(x=>alert('삭제하지 못했습니다. ('+(x.code||x.message)+')'));
+});
 function renderArticle(id){
  const i=byId(id);
  if(!i){$('main').innerHTML='<p class="back"><a href="#">← 첫 화면</a></p><p class="empty">없는 기사입니다.</p>';document.title='서브컬처 소식';return}
@@ -416,8 +485,8 @@ function renderArticle(id){
 <div class="pbody">${body}</div>
 <dl><dt>일정</dt><dd>${whenText(i)}</dd><dt>출처</dt><dd>${i.src}</dd><dt>출처 종류</dt><dd>${i.type}</dd><dt>원문 언어</dt><dd>${i.lang}</dd></dl>
 <p><a class="btn" href="${i.url}" target="_blank" rel="noopener">원문 보기</a><button class="flag" data-flag="${id}" aria-pressed="${!!bad}">${bad?'이상해요 해제':'내용이 이상해요'}</button></p>
-<h2 class="sec">${i.cat} 다른 소식</h2><section class="grid">${more.map(x=>tile(x)).join('')}</section></article>`;
- document.title=i.title+' · 서브컬처 소식';
+<h2 class="sec">${i.cat} 다른 소식</h2><section class="grid">${more.map(x=>tile(x)).join('')}</section>\n<section class="cmts"><h2 class="sec">댓글</h2><p class="empty">읽기는 로그인 없이 됩니다. 댓글을 쓰려면 로그인하세요.</p><div id="cmt"></div></section></article>`;
+ document.title=i.title+' · 서브컬처 소식';loadComments(id);
 }
 function renderCal(){
  const y=S.y,m=S.m,first=new Date(y,m,1),days=new Date(y,m+1,0).getDate();
@@ -448,8 +517,8 @@ document.addEventListener('click',e=>{
  else if(t.dataset.close){$(t.dataset.close).close()}
 });
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
-$('logdate').innerHTML='같은 날: 카드를 누르면 팝업 대신 기사 페이지(#news/…)가 열리게 바꿨습니다. 만화 분야에서 주요 뉴스와 겹친 카드가 빠지던 문제를 고치고, 림버스 컴퍼니 카드 3건의 사진을 넣었습니다.<br>2026년 12월 21일: 새 소식 10건을 넣고 2건을 고쳤습니다. 모두 37건입니다.<br>같은 날: 음악 소식 3건을 더 넣어 모두 40건입니다.<br>같은 날: 날짜가 정해지지 않은 소식도 넣을 수 있게 하고, 장송의 프리렌 3기 소식을 더해 모두 41건입니다.<br>같은 날: 중요도 표시를 없애고, 헤드라인을 최근 소식으로 바꾸고, 애니 소식 12건을 더해 모두 53건입니다.<br>같은 날: 점프 페스타 2027 발표를 중심으로 20건을 더해 모두 73건입니다.<br>같은 날: 국내 행사와 공연, 게임, 점프 외 애니 14건을 더해 모두 87건입니다.<br>2026년 11월 30일: 화면을 뉴스형으로 바꿨습니다. 위에 주요 뉴스, 아래에 분야별로 옆으로 넘기는 사진 카드가 놓이고, 카드를 누르면 기사가 열립니다. 일정은 별도 창으로 옮겼습니다. 사진은 원문 사이트 이미지를 불러옵니다.<br>같은 날: 첫 화면은 분야마다 5개까지만 보이고, 더보기를 누르면 분야별 페이지로 넘어가게 바꿨습니다.<br>같은 날: 공식 X 계정 14개를 연결된 브라우저로 직접 확인해 새 소식 5건을 넣고 기존 6건을 고쳤습니다. 모두 27건입니다.<br>그 이전: 소식 7건을 수동 입력했습니다.';
-addEventListener('hashchange',route);route();
+$('logdate').innerHTML='같은 날: 상단바에 로그인 버튼을 넣고, 구글·이메일·아이디 로그인과 기사 댓글을 붙였습니다(Firebase). 글 읽기는 로그인 없이 되고 댓글 쓰기만 로그인이 필요합니다.<br>같은 날: 카드를 누르면 팝업 대신 기사 페이지(#news/…)가 열리게 바꿨습니다. 만화 분야에서 주요 뉴스와 겹친 카드가 빠지던 문제를 고치고, 림버스 컴퍼니 카드 3건의 사진을 넣었습니다.<br>2026년 12월 21일: 새 소식 10건을 넣고 2건을 고쳤습니다. 모두 37건입니다.<br>같은 날: 음악 소식 3건을 더 넣어 모두 40건입니다.<br>같은 날: 날짜가 정해지지 않은 소식도 넣을 수 있게 하고, 장송의 프리렌 3기 소식을 더해 모두 41건입니다.<br>같은 날: 중요도 표시를 없애고, 헤드라인을 최근 소식으로 바꾸고, 애니 소식 12건을 더해 모두 53건입니다.<br>같은 날: 점프 페스타 2027 발표를 중심으로 20건을 더해 모두 73건입니다.<br>같은 날: 국내 행사와 공연, 게임, 점프 외 애니 14건을 더해 모두 87건입니다.<br>2026년 11월 30일: 화면을 뉴스형으로 바꿨습니다. 위에 주요 뉴스, 아래에 분야별로 옆으로 넘기는 사진 카드가 놓이고, 카드를 누르면 기사가 열립니다. 일정은 별도 창으로 옮겼습니다. 사진은 원문 사이트 이미지를 불러옵니다.<br>같은 날: 첫 화면은 분야마다 5개까지만 보이고, 더보기를 누르면 분야별 페이지로 넘어가게 바꿨습니다.<br>같은 날: 공식 X 계정 14개를 연결된 브라우저로 직접 확인해 새 소식 5건을 넣고 기존 6건을 고쳤습니다. 모두 27건입니다.<br>그 이전: 소식 7건을 수동 입력했습니다.';
+addEventListener('hashchange',route);route();loginBtn();fbInit().catch(()=>{const b=$('cmt');if(b)b.innerHTML='<p class="empty">로그인 서비스를 불러오지 못했습니다.</p>'});
 </script>
 </body>
 </html>
