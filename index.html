@@ -124,6 +124,8 @@ dialog::backdrop{background:rgba(10,15,20,.6)}
 .lf input,#ctext{font:inherit;padding:.4rem .55rem;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .lmode{display:flex;gap:.4rem;margin:0}
 .lmode button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.lf .agree{display:flex;gap:.5rem;align-items:flex-start}.lf input[type=checkbox]{padding:0;width:auto;margin-top:.3rem}
+.pol{font-size:.82rem;color:var(--muted)}.pol p{margin:.4rem 0}
 .err{color:#c0392b;margin:0;min-height:1.2em;font-size:.88rem}
 #ctext{width:100%;background:var(--surface)}
 .clist{list-style:none;margin:1rem 0 0;padding:0}
@@ -254,6 +256,15 @@ th{font-weight:600;border-bottom-color:var(--ink)}
 <label>아이디 또는 이메일<input id="lid" autocomplete="username" required></label>
 <label id="lnickw" hidden>닉네임<input id="lnick" maxlength="20"></label>
 <label>비밀번호 (6자 이상)<input id="lpw" type="password" autocomplete="current-password" required minlength="6"></label>
+<label class="agree"><input type="checkbox" id="lagree"><span>[필수] 가입할 때(구글 계정으로 계속하기 포함) 개인정보 수집·이용에 동의합니다.</span></label>
+<details class="pol"><summary>수집·이용 안내 보기</summary>
+<p><b>수집 항목</b> 아이디 또는 이메일, 닉네임, 비밀번호, 구글 로그인 시 구글 계정의 이름과 이메일, 작성한 댓글.</p>
+<p><b>이용 목적</b> 로그인, 댓글 작성자 표시, 댓글 삭제 권한 확인.</p>
+<p><b>보유 기간</b> 계정 삭제를 요청할 때까지. 댓글은 작성자가 직접 지울 수 있습니다.</p>
+<p><b>동의 거부</b> 동의하지 않을 수 있으며, 이 경우 로그인과 댓글 작성만 이용할 수 없습니다. 글 읽기는 가능합니다.</p>
+<p><b>저장·처리</b> 구글 Firebase(Authentication, Firestore)에 저장되며 해외 서버에서 처리될 수 있습니다. 만 14세 미만은 가입할 수 없습니다.</p>
+<p><b>삭제·문의</b> 계정과 댓글 삭제는 운영자에게 요청하세요. 문의: (운영자 연락처를 여기에 적으세요)</p>
+</details>
 <p class="err" id="lerr" role="alert"></p>
 <button class="btn" id="lgo">로그인</button>
 <button type="button" class="btn" id="lgoogle">구글로 계속하기</button>
@@ -450,9 +461,11 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.data
 async function authGo(fn){$('lerr').textContent='';try{await fn();$('login').close()}catch(e){$('lerr').textContent=ERR[e.code]??'실패했습니다. ('+(e.code||e.message)+')'}}
 $('lf').onsubmit=e=>{e.preventDefault();if(!F.ready){$('lerr').textContent='로그인 기능이 아직 연결되지 않았습니다.';return}
  const id=$('lid').value.trim(),pw=$('lpw').value,A=F.Au;
+ if(lmode==='up'&&!$('lagree').checked){$('lerr').textContent='개인정보 수집·이용에 동의해야 가입할 수 있습니다.';return}
  if(!id.includes('@')&&!/^[a-z0-9_.-]{3,20}$/.test(id.toLowerCase())){$('lerr').textContent='아이디는 영문 소문자, 숫자, _ . - 3~20자입니다.';return}
  authGo(async()=>{if(lmode==='up'){const c=await A.createUserWithEmailAndPassword(F.auth,idMail(id),pw);await A.updateProfile(c.user,{displayName:$('lnick').value.trim()||id.split('@')[0]});F.user=F.auth.currentUser;loginBtn();if(F.aid)loadComments(F.aid)}else await A.signInWithEmailAndPassword(F.auth,idMail(id),pw)})};
-$('lgoogle').onclick=()=>{if(!F.ready){$('lerr').textContent='로그인 기능이 아직 연결되지 않았습니다.';return}authGo(()=>F.Au.signInWithPopup(F.auth,new F.Au.GoogleAuthProvider()))};
+$('lgoogle').onclick=()=>{if(!F.ready){$('lerr').textContent='로그인 기능이 아직 연결되지 않았습니다.';return}
+ if(!$('lagree').checked){$('lerr').textContent='구글로 계속하려면 개인정보 수집·이용에 동의해 주세요.';return}authGo(()=>F.Au.signInWithPopup(F.auth,new F.Au.GoogleAuthProvider()))};
 function loadComments(id){
  const box=$('cmt');if(!box)return;F.aid=id;
  if(F.unsub){F.unsub();F.unsub=null}
@@ -485,7 +498,7 @@ function renderArticle(id){
 <div class="pbody">${body}</div>
 <dl><dt>일정</dt><dd>${whenText(i)}</dd><dt>출처</dt><dd>${i.src}</dd><dt>출처 종류</dt><dd>${i.type}</dd><dt>원문 언어</dt><dd>${i.lang}</dd></dl>
 <p><a class="btn" href="${i.url}" target="_blank" rel="noopener">원문 보기</a><button class="flag" data-flag="${id}" aria-pressed="${!!bad}">${bad?'이상해요 해제':'내용이 이상해요'}</button></p>
-<h2 class="sec">${i.cat} 다른 소식</h2><section class="grid">${more.map(x=>tile(x)).join('')}</section>\n<section class="cmts"><h2 class="sec">댓글</h2><p class="empty">읽기는 로그인 없이 됩니다. 댓글을 쓰려면 로그인하세요.</p><div id="cmt"></div></section></article>`;
+<section class="cmts"><h2 class="sec">댓글</h2><p class="empty">읽기는 로그인 없이 됩니다. 댓글을 쓰려면 로그인하세요.</p><div id="cmt"></div></section>\n<h2 class="sec">${i.cat} 다른 소식</h2><section class="grid">${more.map(x=>tile(x)).join('')}</section></article>`;
  document.title=i.title+' · 서브컬처 소식';loadComments(id);
 }
 function renderCal(){
