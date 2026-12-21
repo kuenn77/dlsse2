@@ -33,6 +33,53 @@
 | `title`, `sum` | 제목, 요약 |
 | `src`, `type`, `lang`, `url` | 출처 이름, 출처 종류, 원문 언어, 원문 주소 |
 
+## 로그인과 댓글 켜기
+
+로그인, 댓글, 마이 페이지, 유저 페이지는 구글 Firebase로 돌아갑니다. `index.html`의 `const FB=` 줄에 Firebase 프로젝트 값이 이미 들어 있습니다.
+
+1. Firebase 콘솔의 **Authentication → 로그인 방법**에서 `이메일/비밀번호`와 `Google`을 켭니다.
+2. **Authentication → 설정 → 승인된 도메인**에 `<아이디>.github.io`를 넣습니다.
+3. **Firestore Database → 규칙**에 아래 내용을 붙여 넣고 게시합니다. 이번에 마이 페이지와 유저 페이지가 생겨서 `users`와 `history` 규칙이 새로 필요합니다.
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 댓글: 누구나 읽고, 로그인한 본인 이름으로만 쓰고, 본인 댓글만 지움
+    match /comments/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 1000;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+    // 프로필: 유저 페이지에 공개, 본인만 만들고 고치고 지움
+    match /users/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 20;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+    // 본 기사 기록: 본인만 읽고 씀
+    match /history/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
+### 가입과 계정
+
+- 가입은 두 단계입니다. 1단계에서 아이디나 이메일을 적고 개인정보 동의와 만 14세 이상 확인을 체크하면, 2단계에서 닉네임과 비밀번호를 정합니다.
+- 구글 계정으로 처음 들어오면 동의 창이 뜹니다. 동의하지 않고 닫으면 방금 만든 계정은 지워집니다.
+- 이번 업데이트 전에 가입한 사람도 다음에 로그인할 때 같은 동의 창을 한 번 거칩니다.
+- **마이 페이지**(`#me`): 닉네임, 자기소개, 좋아하는 분야와 장르를 고치고, 본 기사 기록과 내 댓글을 봅니다. 회원 탈퇴도 여기서 합니다.
+- **유저 페이지**(`#user/아이디값`): 누구나 볼 수 있습니다. 닉네임, 자기소개, 좋아하는 분야와 장르, 댓글 기록이 나옵니다. 댓글의 이름을 누르면 열립니다.
+- 운영자 연락처(sub.culture.n.e.w.s00@gmail.com)는 화면 아래 바와 개인정보처리방침(`#privacy`)에 있습니다. 바꾸려면 `index.html`에서 이 주소를 모두 찾아 바꾸세요.
+
 ## 현재 상태
 
 - 소식 87건 모두 공식 X 게시글, 공식 유튜브 채널, 공식 예매처와 보도자료를 출처로 합니다 (2026년 12월 21일 기준).
