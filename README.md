@@ -48,10 +48,18 @@ service cloud.firestore {
     // 댓글: 누구나 읽고, 로그인한 본인 이름으로만 쓰고, 본인 댓글만 지움
     match /comments/{id} {
       allow read: if true;
+      // 문서 이름은 사이트가 자동으로 만드는 20자 영숫자만, 이름은 내 프로필 닉네임과 같아야 함
       allow create: if request.auth != null
+        && id.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['aid','uid','name','text','ts'])
         && request.resource.data.uid == request.auth.uid
+        && request.resource.data.aid is string
+        && request.resource.data.aid.size() <= 40
         && request.resource.data.text is string
-        && request.resource.data.text.size() <= 1000;
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.name == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.name
+        && request.resource.data.ts == request.time;
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }
     // 프로필: 유저 페이지에 공개, 본인만 만들고 고치고 지움
