@@ -210,6 +210,7 @@ th{font-weight:600;border-bottom-color:var(--ink)}
 .foot .flinks a:hover,.foot .flinks button:hover{text-decoration:underline}
 .policy p{margin:0 0 1rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);max-width:calc(100% - 2rem);margin:0;padding:.75rem 1rem;background:#1f6feb;color:#fff;border-radius:6px;z-index:50;font-size:.95rem;box-shadow:0 4px 16px #0006}#toast[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -330,13 +331,13 @@ th{font-weight:600;border-bottom-color:var(--ink)}
 <p class="btns"><button class="btn">가입하기</button></p>
 </form>
 <form id="lfNew" class="lf" hidden>
-<p class="hint">이 사이트에 처음 들어오셨어요. 계속하려면 닉네임을 정하고 아래 내용에 동의해 주세요. 동의하지 않으려면 「취소하고 나가기」를 누르세요.</p>
+<p class="hint">구글 계정으로 가입합니다 · 닉네임 정하기. 가입이 끝나면 홈으로 돌아가니 다시 로그인해 주세요.</p>
 <label>닉네임 (2~20자)<input id="nwNick" maxlength="20" required></label>
 <label class="agree"><input type="checkbox" id="nwPriv"><span>[필수] 개인정보 수집·이용에 동의합니다.</span></label>
 <label class="agree"><input type="checkbox" id="nw14"><span>[필수] 만 14세 이상입니다. 만 14세 미만은 가입할 수 없습니다.</span></label>
 <details class="pol"></details>
 <p class="err" id="nwErr" role="alert"></p>
-<p class="btns"><button class="btn">동의하고 시작하기</button><button type="button" class="btn" id="nwCancel">취소하고 나가기</button></p>
+<p class="btns"><button class="btn">가입하기</button><button type="button" class="btn" id="nwCancel">취소</button></p>
 </form>
 </div>
 </div>
@@ -551,10 +552,10 @@ async function fbInit(){
 }
 const uref=uid=>F.Fs.doc(F.db,'users',uid);
 async function loadProfile(u){
- try{const s=await F.Fs.getDoc(uref(u.uid));
+ F.profErr=null;try{const s=await F.Fs.getDoc(uref(u.uid));
   if(s.exists()){F.prof=s.data();F.pendingNew=false}
   else{F.pendingNew=true;A$('nwNick').value=(u.displayName||'').slice(0,20);go('#welcome')}
- }catch(e){F.prof=null;F.pendingNew=false}
+ }catch(e){F.prof=null;F.pendingNew=false;F.profErr=e&&e.code}
  F.loadedUid=u.uid;
 }
 /* 로그인 직후, 그 사람의 프로필 확인이 끝날 때까지 기다림(최대 5초) */
@@ -568,7 +569,7 @@ function refresh(){const h=location.hash;if(h==='#me'||h.startsWith('#user/')||A
 
 /* 로그인 창 */
 function showForm(id){['lfIn','lfUp1','lfUp2','lfNew'].forEach(f=>A$(f).hidden=f!==id);AUTH.querySelectorAll('.lf .err').forEach(e=>e.textContent='');
- A$('lmode').hidden=id==='lfNew';if($('authTitle'))$('authTitle').textContent=id==='lfIn'?'로그인':id==='lfNew'?'처음 오셨네요':'가입';
+ A$('lmode').hidden=id==='lfNew';if($('authTitle'))$('authTitle').textContent=id==='lfIn'?'로그인':id==='lfNew'?'가입':'가입';
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mode==='in')===(id==='lfIn')))}
 function openLogin(form){go(form==='lfUp1'?'#signup':'#login')}
 AUTH.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>go(b.dataset.mode==='in'?'#login':'#signup'));
@@ -592,7 +593,7 @@ $('lfUp2').onsubmit=e=>{e.preventDefault();if(notReady('up2Err'))return;
  if(pw!==$('upPw2').value){$('up2Err').textContent='비밀번호 확인이 맞지 않습니다.';return}
  busy($('lfUp2'),async()=>{F.creating=true;let c=null;
   try{c=await F.Au.createUserWithEmailAndPassword(F.auth,idMail($('upShow').textContent),pw);
-   await createProfile(c.user,nick);F.user=c.user;F.loadedUid=c.user.uid;$('upPw').value=$('upPw2').value='';A$('upShow').textContent='';loginBtn();go('#me')}
+   await createProfile(c.user,nick);$('upPw').value=$('upPw2').value='';A$('upShow').textContent='';await doneSignup()}
   catch(x){if(c)await c.user.delete().catch(()=>F.Au.signOut(F.auth));$('up2Err').textContent=errText(x)}finally{F.creating=false}})};
 document.querySelectorAll('[data-google]').forEach(b=>b.onclick=()=>{
  const up=b.dataset.google==='up',err=up?'up1Err':'inErr';if(notReady(err))return;
@@ -600,23 +601,25 @@ document.querySelectorAll('[data-google]').forEach(b=>b.onclick=()=>{
  if(up&&!$('up14').checked){$(err).textContent='만 14세 미만은 가입할 수 없습니다.';return}
  (async()=>{F.creating=up;
   try{const r=await F.Au.signInWithPopup(F.auth,new F.Au.GoogleAuthProvider());F.user=r.user;
-   if(up){const s=await F.Fs.getDoc(uref(r.user.uid));if(s.exists())F.prof=s.data();else await createProfile(r.user,(r.user.displayName||'이름 없음').slice(0,20));F.loadedUid=r.user.uid}
-   else await waitProfile(r.user.uid);
-   F.creating=false;if(up||!F.pendingNew){loginBtn();go(up?'#me':(F.back||'#'))}
+   const s=await F.Fs.getDoc(uref(r.user.uid));F.loadedUid=r.user.uid;F.creating=false;
+   if(s.exists()){F.prof=s.data();F.pendingNew=false;loginBtn();go(F.back||'#');return}
+   F.pendingNew=true;A$('nwNick').value=(r.user.displayName||'').slice(0,20);A$('nwPriv').checked=up;A$('nw14').checked=up;loginBtn();go('#welcome')
   }catch(x){$(err).textContent=errText(x)}finally{F.creating=false}})()});
 $('lfNew').onsubmit=e=>{e.preventDefault();const nick=$('nwNick').value.trim();
  if(!validNick(nick)){$('nwErr').textContent='닉네임은 2~20자로 적어 주세요.';return}
  if(!$('nwPriv').checked){$('nwErr').textContent='개인정보 수집·이용에 동의해 주세요.';return}
  if(!$('nw14').checked){$('nwErr').textContent='만 14세 미만은 가입할 수 없습니다.';return}
- busy($('lfNew'),async()=>{try{await createProfile(F.user,nick);loginBtn();go('#me')}catch(x){$('nwErr').textContent=errText(x)}})};
-/* 동의하지 않고 닫으면: 방금 만든 구글 계정은 지우고, 원래 있던 계정은 로그아웃만 */
+ busy($('lfNew'),async()=>{try{await createProfile(F.user,nick);await doneSignup()}catch(x){$('nwErr').textContent=errText(x)}})};
+/* 가입이 끝나면 바로 로그인 상태로 두지 않고, 로그아웃한 뒤 홈에서 다시 로그인하게 함 */
+async function doneSignup(){F.pendingNew=false;await F.Au.signOut(F.auth).catch(()=>{});F.user=null;F.prof=null;loginBtn();go('#');toast('가입이 끝났습니다. 오른쪽 위 「로그인」을 눌러 로그인해 주세요.')}
+function toast(t){let b=$('toast');if(!b){b=document.createElement('p');b.id='toast';b.setAttribute('role','status');document.body.appendChild(b)}b.textContent=t;b.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>b.hidden=true,6000)}
 /* 동의하지 않고 나가면: 방금 만든 구글 계정은 지우고, 원래 있던 계정은 로그아웃만 */
 A$('nwCancel').onclick=async()=>{const u=F.user;F.pendingNew=false;
  if(u){const m=u.metadata;await (m.creationTime===m.lastSignInTime?u.delete().catch(()=>F.Au.signOut(F.auth)):F.Au.signOut(F.auth))}
  loginBtn();go('#')};
 /* 로그인·가입 페이지 */
 function renderAuth(h){
- const form=AUTHR[h],T={lfIn:'로그인',lfUp1:'가입',lfUp2:'가입',lfNew:'처음 오셨네요'};
+ const form=AUTHR[h],T={lfIn:'로그인',lfUp1:'가입',lfUp2:'가입',lfNew:'가입'};
  if(FB.apiKey&&!F.known){$('main').innerHTML='<article class="page authpage"><p class="empty">불러오는 중입니다.</p></article>';return}
  if(form==='lfNew'&&!(F.user&&F.pendingNew)){go(F.user?'#me':'#login');return}
  if(form!=='lfNew'&&F.user&&!F.pendingNew){go('#me');return}
@@ -664,6 +667,7 @@ async function renderMe(){const tok=S.rt,stale=()=>tok!==S.rt;
  if(!FB.apiKey){$('main').innerHTML=top+'<p class="empty">로그인 기능이 아직 연결되지 않았습니다.</p></article>';return}
  if(!F.known){$('main').innerHTML=top+'<p class="empty">불러오는 중입니다.</p></article>';return}
  if(!F.ready){$('main').innerHTML=top+'<p class="empty">로그인 서비스를 불러오지 못했습니다. 잠시 뒤에 새로고침해 주세요.</p></article>';return}
+ if(F.user&&F.profErr==='permission-denied'){$('main').innerHTML=top+'<p class="empty">서버 권한 설정이 아직 안 되어 있어 프로필을 읽거나 저장할 수 없습니다. (운영자: Firebase 콘솔 → Firestore → 규칙에 README의 규칙을 게시해 주세요)</p></article>';return}
  if(!F.user||F.pendingNew){$('main').innerHTML=top+'<p class="empty">마이 페이지는 로그인한 뒤에 볼 수 있습니다.</p><p><button class="btn" id="cneed">로그인</button></p></article>';return}
  const p=F.prof||{},u=F.user,mail=u.email&&!u.email.endsWith('@users.example.com')?u.email:'아이디 '+(u.email||'').split('@')[0];
  $('main').innerHTML=top+`<p class="meta">${esc(mail)} · <a href="#user/${encodeURIComponent(u.uid)}">내 유저 페이지 보기</a></p>
