@@ -130,6 +130,7 @@ dialog::backdrop{background:rgba(10,15,20,.6)}
 .lmode{margin-bottom:1rem!important}
 .lf .steps{margin:0;font-size:.82rem;color:var(--muted);font-weight:600}
 .lf .hint,.page .hint{margin:0;font-size:.85rem;color:var(--muted)}
+.fwd{display:flex;flex-wrap:wrap;gap:1rem;justify-content:flex-end;margin:0 0 .6rem}.link{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;font-size:.88rem;cursor:pointer}.ok{color:var(--accent);margin:0 0 .6rem;font-size:.9rem}.ok:empty{display:none}
 .vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0}
 .lf .btns{display:flex;flex-wrap:wrap;gap:.5rem;margin:0}.lf .btns .btn{margin:0}.lf .btns.col{flex-direction:column}.lf .btns.col .btn{width:100%;padding:.55rem .9rem;text-align:center}
 .btn:disabled{opacity:.5;cursor:default}
@@ -308,16 +309,18 @@ th{font-weight:600;border-bottom-color:var(--ink)}
 
 <div hidden id="authHome"><div id="authBox" class="authbox">
 <p class="lmode" id="lmode"><button type="button" class="flag" data-mode="in" aria-pressed="true">로그인</button><button type="button" class="flag" data-mode="up" aria-pressed="false">가입</button></p>
-<form id="lfIn" class="lf">
-<label>아이디 또는 이메일<input id="inId" autocomplete="username" required></label>
+<form id="lfIn" class="lf" novalidate>
+<label>이메일<input id="inId" type="email" autocomplete="username" required></label>
 <label>비밀번호<input id="inPw" type="password" autocomplete="current-password" required></label>
 <p class="err" id="inErr" role="alert"></p>
+<p class="fwd"><button type="button" class="link" id="resendV" hidden>인증 메일 다시 보내기</button><button type="button" class="link" id="forgot">비밀번호를 잊었어요</button></p>
+<p class="ok" id="inOk" role="status"></p>
 <p class="btns col"><button class="btn">로그인</button><button type="button" class="btn" data-google="in">구글로 계속하기</button></p>
 </form>
-<form id="lfUp1" class="lf" hidden>
+<form id="lfUp1" class="lf" novalidate hidden>
 <p class="steps">1/2 단계 · 아이디와 동의</p>
-<label>아이디 또는 이메일<input id="upId" autocomplete="username" required></label>
-<p class="hint">아이디는 영문 소문자, 숫자, _ . - 3~20자입니다. 아이디로 만든 계정은 비밀번호를 잃어버리면 찾을 수 없습니다.</p>
+<label>이메일<input id="upId" type="email" autocomplete="username" required></label>
+<p class="hint">가입하면 이 이메일로 인증 메일이 갑니다. 메일 속 링크를 눌러야 로그인할 수 있으니 실제로 쓰는 이메일을 적어 주세요.</p>
 <label class="agree"><input type="checkbox" id="upPriv"><span>[필수] 개인정보 수집·이용에 동의합니다.</span></label>
 <label class="agree"><input type="checkbox" id="up14"><span>[필수] 만 14세 이상입니다. 만 14세 미만은 가입할 수 없습니다.</span></label>
 <details class="pol"></details>
@@ -326,7 +329,7 @@ th{font-weight:600;border-bottom-color:var(--ink)}
 </form>
 <form id="lfUp2" class="lf" hidden>
 <p class="steps">2/2 단계 · 닉네임과 비밀번호</p>
-<p class="hint">가입할 아이디: <b id="upShow"></b> <button type="button" class="flag" id="upBack">바꾸기</button></p>
+<p class="hint">가입할 이메일: <b id="upShow"></b> <button type="button" class="flag" id="upBack">바꾸기</button></p>
 <input id="upUser" class="vh" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
 <label>닉네임 (2~20자)<input id="upNick" maxlength="20" autocomplete="nickname" required></label>
 <label>비밀번호 (6자 이상)<input id="upPw" type="password" autocomplete="new-password" required minlength="6"></label>
@@ -517,7 +520,7 @@ const okUid=v=>/^[A-Za-z0-9]{1,128}$/.test(v);
 const go=h=>{if(location.hash===h)route();else location.hash=h};
 function route(){S.rt=(S.rt||0)+1;const h=location.hash;
  if(typeof F!=='undefined'&&F.user&&F.pendingNew&&h!=='#welcome'&&h!=='#privacy'){location.hash='#welcome';return}
- if(!AUTHR[h])F.back=h||'#';
+ if(!AUTHR[h]){F.back=h||'#';if(typeof F!=='undefined')F.lastForm=null}
  const g=Object.keys(SLUG).find(c=>'#'+SLUG[c]===h);S.cat=g||'';renderCats();
  if(h.startsWith('#news/'))renderArticle(dec(h.slice(6)));else if(h==='#me')renderMe();else if(h==='#privacy')renderPrivacy();else if(AUTHR[h])renderAuth(h);else if(h.startsWith('#user/'))renderUser(dec(h.slice(6)));else render();scrollTo({top:0})}
 /* 로그인·댓글·마이 페이지·유저 페이지: Firebase. README의 '로그인과 댓글 켜기'대로 아래 값을 채우면 켜집니다 */
@@ -538,7 +541,7 @@ const POLICY=`<summary>수집·이용 안내 보기</summary>
 document.querySelectorAll('details.pol').forEach(d=>d.innerHTML=POLICY);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const idMail=v=>v.includes('@')?v.trim():v.trim().toLowerCase()+'@users.example.com';
-const ERR={'auth/invalid-credential':'아이디나 비밀번호가 맞지 않습니다.','auth/wrong-password':'아이디나 비밀번호가 맞지 않습니다.','auth/user-not-found':'아이디나 비밀번호가 맞지 않습니다.','auth/email-already-in-use':'이미 있는 아이디입니다. 1단계로 돌아가 다른 아이디를 적어 주세요.','auth/weak-password':'비밀번호는 6자 이상이어야 합니다.','auth/invalid-email':'이메일 형식이 맞지 않습니다.','auth/operation-not-allowed':'Firebase에서 이 로그인 방식이 꺼져 있습니다.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/unauthorized-domain':'Firebase 승인된 도메인에 이 주소를 추가해야 합니다.','auth/too-many-requests':'시도가 너무 많습니다. 잠시 뒤에 다시 해 주세요.','auth/requires-recent-login':'보안을 위해 다시 로그인한 뒤에 해 주세요.','permission-denied':'권한이 없습니다. README의 Firestore 규칙을 확인해 주세요.'};
+const ERR={'auth/invalid-credential':'아이디나 비밀번호가 맞지 않습니다.','auth/wrong-password':'아이디나 비밀번호가 맞지 않습니다.','auth/user-not-found':'아이디나 비밀번호가 맞지 않습니다.','auth/email-already-in-use':'이미 있는 아이디입니다. 1단계로 돌아가 다른 아이디를 적어 주세요.','auth/weak-password':'비밀번호는 6자 이상이어야 합니다.','auth/invalid-email':'이메일 형식이 맞지 않습니다.','auth/missing-email':'이메일을 적어 주세요.','auth/user-disabled':'사용이 막힌 계정입니다.','auth/operation-not-allowed':'Firebase에서 이 로그인 방식이 꺼져 있습니다.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/unauthorized-domain':'Firebase 승인된 도메인에 이 주소를 추가해야 합니다.','auth/too-many-requests':'시도가 너무 많습니다. 잠시 뒤에 다시 해 주세요.','auth/requires-recent-login':'보안을 위해 다시 로그인한 뒤에 해 주세요.','permission-denied':'권한이 없습니다. README의 Firestore 규칙을 확인해 주세요.'};
 const errText=e=>ERR[e.code]??('실패했습니다. ('+(e.code||e.message)+')');
 const myName=()=>(F.prof&&F.prof.name)||(F.user&&F.user.displayName)||'이름 없음';
 const ago=t=>t?new Date(t).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'}):'방금';
@@ -549,8 +552,8 @@ async function fbInit(){
  if(!FB.apiKey||!FB.projectId){F.known=true;return}
  const b='https://www.gstatic.com/firebasejs/10.12.2/';
  const [A,Au,Fs]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
- F.Au=Au;F.Fs=Fs;F.auth=Au.getAuth(A.initializeApp(FB));F.db=Fs.getFirestore(F.auth.app);F.ready=true;
- Au.onAuthStateChanged(F.auth,async u=>{F.user=u;F.prof=null;F.known=true;F.loadedUid=null;
+ F.Au=Au;F.Fs=Fs;F.auth=Au.getAuth(A.initializeApp(FB));F.auth.languageCode='ko';F.db=Fs.getFirestore(F.auth.app);F.ready=true;
+ Au.onAuthStateChanged(F.auth,async u=>{if(F.creating){F.user=u;F.known=true;return}if(u&&needVerify(u)){await Au.signOut(F.auth).catch(()=>{});return}F.user=u;F.prof=null;F.known=true;F.loadedUid=null;
   if(u&&!F.creating){await loadProfile(u);if(F.user!==u)return}
   loginBtn();refresh()});
 }
@@ -572,7 +575,7 @@ async function createProfile(u,name){
 function refresh(){const h=location.hash;if(h==='#me'||h.startsWith('#user/')||AUTHR[h])route();else if(h.startsWith('#news/')){const i=dec(h.slice(6));loadComments(i);recordView(i)}}
 
 /* 로그인 창 */
-function showForm(id){['lfIn','lfUp1','lfUp2','lfNew'].forEach(f=>A$(f).hidden=f!==id);AUTH.querySelectorAll('.lf .err').forEach(e=>e.textContent='');
+function showForm(id){['lfIn','lfUp1','lfUp2','lfNew'].forEach(f=>A$(f).hidden=f!==id);if(F.lastForm!==id){AUTH.querySelectorAll('.lf .err,.lf .ok').forEach(e=>e.textContent='');A$('resendV').hidden=true}F.lastForm=id;
  A$('lmode').hidden=id==='lfNew';if($('authTitle'))$('authTitle').textContent=id==='lfIn'?'로그인':id==='lfNew'?'가입':'가입';
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mode==='in')===(id==='lfIn')))}
 function openLogin(form){go(form==='lfUp1'?'#signup':'#login')}
@@ -589,9 +592,23 @@ $('lfIn').onsubmit=e=>{e.preventDefault();if(notReady('inErr'))return;
  const lid=$('inId').value.trim();
  if(!validId(lid)){$('inErr').textContent=HAN.test(lid)?'닉네임으로는 로그인할 수 없습니다. 가입할 때 적은 이메일이나 아이디를 넣어 주세요.':'가입할 때 적은 이메일이나 아이디를 넣어 주세요.';return}
  if(HAN.test($('inPw').value)){$('inErr').textContent='비밀번호에 한글이 들어갔습니다. 한/영 키를 눌러 영어로 바꾼 뒤 다시 넣어 주세요.';return}
- busy($('lfIn'),async()=>{try{const c=await F.Au.signInWithEmailAndPassword(F.auth,idMail($('inId').value),$('inPw').value);$('inPw').value='';await waitProfile(c.user.uid);if(!F.pendingNew)go(backTo())}catch(x){$('inErr').textContent=errText(x)}})};
+ A$('resendV').hidden=true;$('inOk').textContent='';
+ busy($('lfIn'),async()=>{F.creating=true;
+  try{const c=await F.Au.signInWithEmailAndPassword(F.auth,idMail(lid),$('inPw').value);
+   if(needVerify(c.user)){await F.Au.signOut(F.auth).catch(()=>{});F.user=null;$('inErr').textContent='이메일 인증이 아직 안 됐습니다. 가입할 때 받은 메일의 링크를 누른 뒤 다시 로그인해 주세요. 메일이 없으면 스팸함을 보거나 아래 「인증 메일 다시 보내기」를 눌러 주세요.';A$('resendV').hidden=false;return}
+   $('inPw').value='';F.creating=false;F.user=c.user;await loadProfile(c.user);loginBtn();if(!F.pendingNew)go(backTo())
+  }catch(x){$('inErr').textContent=errText(x)}finally{F.creating=false}})};
+/* 이메일 인증: 아이디(@users.example.com)·구글 계정은 대상 아님 */
+function needVerify(u){return u&&!u.emailVerified&&u.email&&!u.email.endsWith('@users.example.com')&&(u.providerData||[]).every(p=>p.providerId==='password')}
+A$('resendV').onclick=()=>{const lid=$('inId').value.trim();$('inErr').textContent='';
+ busy($('lfIn'),async()=>{F.creating=true;
+  try{const c=await F.Au.signInWithEmailAndPassword(F.auth,idMail(lid),$('inPw').value);await F.Au.sendEmailVerification(c.user);await F.Au.signOut(F.auth).catch(()=>{});F.user=null;$('inOk').textContent=lid+' 로 인증 메일을 다시 보냈습니다. 메일의 링크를 누른 뒤 로그인해 주세요.'}
+  catch(x){$('inErr').textContent=errText(x)}finally{F.creating=false}})};
+A$('forgot').onclick=()=>{if(notReady('inErr'))return;const lid=$('inId').value.trim();$('inErr').textContent='';$('inOk').textContent='';
+ if(!lid.includes('@')||!validId(lid)){$('inErr').textContent='위 이메일 칸에 가입한 이메일을 적고 다시 눌러 주세요.';return}
+ (async()=>{try{await F.Au.sendPasswordResetEmail(F.auth,lid);$('inOk').textContent=lid+' 로 비밀번호를 새로 정하는 메일을 보냈습니다. (가입된 이메일일 때만 갑니다. 스팸함도 확인해 주세요.)'}catch(x){$('inErr').textContent=errText(x)}})()};
 $('lfUp1').onsubmit=e=>{e.preventDefault();const id=$('upId').value.trim();
- if(!validId(id)){$('up1Err').textContent=id.includes('@')?'이메일 형식이 맞지 않습니다.':'아이디는 영문 소문자, 숫자, _ . - 3~20자입니다.';return}
+ if(!id.includes('@')||!validId(id)){$('up1Err').textContent='이메일 형식이 맞지 않습니다. 예: name@gmail.com';return}
  if(!$('upPriv').checked){$('up1Err').textContent='개인정보 수집·이용에 동의해야 가입할 수 있습니다.';return}
  if(!$('up14').checked){$('up1Err').textContent='만 14세 미만은 가입할 수 없습니다.';return}
  $('upShow').textContent=id;A$('upUser').value=id;go('#signup/2')};
@@ -603,7 +620,7 @@ $('lfUp2').onsubmit=e=>{e.preventDefault();if(notReady('up2Err'))return;
  if(pw!==$('upPw2').value){$('up2Err').textContent='비밀번호 확인이 맞지 않습니다.';return}
  busy($('lfUp2'),async()=>{F.creating=true;let c=null;
   try{c=await F.Au.createUserWithEmailAndPassword(F.auth,idMail($('upShow').textContent),pw);
-   await createProfile(c.user,nick);$('upPw').value=$('upPw2').value='';A$('upShow').textContent='';await doneSignup()}
+   await createProfile(c.user,nick);const em=A$('upShow').textContent;await F.Au.sendEmailVerification(c.user).catch(()=>{});$('upPw').value=$('upPw2').value='';A$('upShow').textContent='';await doneSignup(em)}
   catch(x){if(c)await c.user.delete().catch(()=>F.Au.signOut(F.auth));$('up2Err').textContent=errText(x)}finally{F.creating=false}})};
 document.querySelectorAll('[data-google]').forEach(b=>b.onclick=()=>{
  const up=b.dataset.google==='up',err=up?'up1Err':'inErr';if(notReady(err))return;
@@ -621,7 +638,7 @@ $('lfNew').onsubmit=e=>{e.preventDefault();const nick=$('nwNick').value.trim();
  if(!$('nw14').checked){$('nwErr').textContent='만 14세 미만은 가입할 수 없습니다.';return}
  busy($('lfNew'),async()=>{try{await createProfile(F.user,nick);await doneSignup()}catch(x){$('nwErr').textContent=errText(x)}})};
 /* 가입이 끝나면 바로 로그인 상태로 두지 않고, 로그아웃한 뒤 홈에서 다시 로그인하게 함 */
-async function doneSignup(){F.pendingNew=false;await F.Au.signOut(F.auth).catch(()=>{});F.user=null;F.prof=null;loginBtn();go('#');toast('가입이 끝났습니다. 오른쪽 위 「로그인」을 누르고, 닉네임이 아니라 가입한 이메일(아이디)로 로그인해 주세요.')}
+async function doneSignup(em){F.pendingNew=false;await F.Au.signOut(F.auth).catch(()=>{});F.user=null;F.prof=null;loginBtn();go('#');toast(em?em+' 로 인증 메일을 보냈습니다. 메일 속 링크를 누른 뒤, 오른쪽 위 「로그인」에서 이메일로 로그인해 주세요. (스팸함도 확인해 주세요)':'가입이 끝났습니다. 오른쪽 위 「로그인」을 눌러 로그인해 주세요.')}
 function toast(t){let b=$('toast');if(!b){b=document.createElement('p');b.id='toast';b.setAttribute('role','status');document.body.appendChild(b)}b.textContent=t;b.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>b.hidden=true,6000)}
 /* 동의하지 않고 나가면: 방금 만든 구글 계정은 지우고, 원래 있던 계정은 로그아웃만 */
 A$('nwCancel').onclick=async()=>{const u=F.user;F.pendingNew=false;
@@ -810,7 +827,7 @@ document.addEventListener('click',e=>{
  else if(t.dataset.close){$(t.dataset.close).close()}
 });
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&!(d.id==='login'&&F.pendingNew))d.close()}));
-$('logdate').innerHTML='2026년 12월 22일 오후: 분야 페이지의 「첫 화면으로」 링크를 없앴습니다. 로그인하지 않은 채 마이 페이지로 가면 첫 화면으로 돌아가게 했습니다. 로그인 칸에 닉네임이나 한글을 넣으면 무엇이 틀렸는지 알려 주게 했습니다. 가입할 때 브라우저가 닉네임 대신 이메일(아이디)을 저장하게 고쳤습니다.<br>2026년 12월 22일: 로그인·가입 화면에서 구글 버튼을 아래에 길게 놓았습니다. 각 페이지의 "첫 화면" 같은 돌아가기 링크를 없애고, 맨 위 「서브컬처 소식」을 누르면 첫 화면으로 가게 했습니다. 휴대폰에서 맨 위 버튼 글자가 두 줄로 깨지던 것도 고쳤습니다.<br>같은 날: 로그인과 가입을 창 대신 별도 페이지(#login, #signup, #welcome)로 옮겼습니다. 프로필이 없거나 읽을 수 없는 사용자도 댓글 이름을 누르면 유저 페이지가 뜨게 고쳤습니다.<br>같은 날: 코드 리뷰로 찾은 문제를 고쳤습니다. 로그인 창을 실수로 닫으면 새 계정이 지워지던 문제, 댓글 삭제 버튼의 보안 문제, 탈퇴 중 실패하면 데이터만 지워지던 문제, 잘못된 주소에서 화면이 멈추던 문제 등입니다.<br>같은 날: 화면 아래에 운영자 연락처와 개인정보처리방침 링크를 담은 하단 바를 넣었습니다.<br>같은 날: 가입을 두 단계(아이디와 동의 → 닉네임과 비밀번호)로 나누고 만 14세 이상 확인을 체크박스로 받게 했습니다. 마이 페이지(프로필, 본 기사 기록, 내 댓글, 탈퇴)와 유저 페이지(좋아하는 분야·장르, 댓글 기록)를 붙였습니다.<br>같은 날: 남은 소식 19건의 출처를 공식 계정과 예매처로 더 바꿨습니다. 남은 4건도 공식 출처로 바꿔 87건 모두 공식 출처입니다.<br>2026년 12월 21일 밤: 출처를 공식 X 게시글과 공식 유튜브 채널로 바꿨습니다(58건). 게임 소식 몇 건은 공식 게시글과 다른 내용을 바로잡았습니다.<br>같은 날: 상단바에 로그인 버튼을 넣고, 구글·이메일·아이디 로그인과 기사 댓글을 붙였습니다(Firebase). 글 읽기는 로그인 없이 되고 댓글 쓰기만 로그인이 필요합니다.<br>같은 날: 카드를 누르면 팝업 대신 기사 페이지(#news/…)가 열리게 바꿨습니다. 만화 분야에서 주요 뉴스와 겹친 카드가 빠지던 문제를 고치고, 림버스 컴퍼니 카드 3건의 사진을 넣었습니다.<br>2026년 12월 21일: 새 소식 10건을 넣고 2건을 고쳤습니다. 모두 37건입니다.<br>같은 날: 음악 소식 3건을 더 넣어 모두 40건입니다.<br>같은 날: 날짜가 정해지지 않은 소식도 넣을 수 있게 하고, 장송의 프리렌 3기 소식을 더해 모두 41건입니다.<br>같은 날: 중요도 표시를 없애고, 헤드라인을 최근 소식으로 바꾸고, 애니 소식 12건을 더해 모두 53건입니다.<br>같은 날: 점프 페스타 2027 발표를 중심으로 20건을 더해 모두 73건입니다.<br>같은 날: 국내 행사와 공연, 게임, 점프 외 애니 14건을 더해 모두 87건입니다.<br>2026년 11월 30일: 화면을 뉴스형으로 바꿨습니다. 위에 주요 뉴스, 아래에 분야별로 옆으로 넘기는 사진 카드가 놓이고, 카드를 누르면 기사가 열립니다. 일정은 별도 창으로 옮겼습니다. 사진은 원문 사이트 이미지를 불러옵니다.<br>같은 날: 첫 화면은 분야마다 5개까지만 보이고, 더보기를 누르면 분야별 페이지로 넘어가게 바꿨습니다.<br>같은 날: 공식 X 계정 14개를 연결된 브라우저로 직접 확인해 새 소식 5건을 넣고 기존 6건을 고쳤습니다. 모두 27건입니다.<br>그 이전: 소식 7건을 수동 입력했습니다.';
+$('logdate').innerHTML='2026년 12월 22일 저녁: 이메일로 가입하면 인증 메일이 가고, 메일 속 링크를 눌러야 로그인할 수 있게 했습니다. 로그인 화면에 「비밀번호를 잊었어요」를 넣어 비밀번호를 메일로 새로 정할 수 있게 했습니다. 가입은 이메일로만 받습니다.<br>2026년 12월 22일 오후: 분야 페이지의 「첫 화면으로」 링크를 없앴습니다. 로그인하지 않은 채 마이 페이지로 가면 첫 화면으로 돌아가게 했습니다. 로그인 칸에 닉네임이나 한글을 넣으면 무엇이 틀렸는지 알려 주게 했습니다. 가입할 때 브라우저가 닉네임 대신 이메일(아이디)을 저장하게 고쳤습니다.<br>2026년 12월 22일: 로그인·가입 화면에서 구글 버튼을 아래에 길게 놓았습니다. 각 페이지의 "첫 화면" 같은 돌아가기 링크를 없애고, 맨 위 「서브컬처 소식」을 누르면 첫 화면으로 가게 했습니다. 휴대폰에서 맨 위 버튼 글자가 두 줄로 깨지던 것도 고쳤습니다.<br>같은 날: 로그인과 가입을 창 대신 별도 페이지(#login, #signup, #welcome)로 옮겼습니다. 프로필이 없거나 읽을 수 없는 사용자도 댓글 이름을 누르면 유저 페이지가 뜨게 고쳤습니다.<br>같은 날: 코드 리뷰로 찾은 문제를 고쳤습니다. 로그인 창을 실수로 닫으면 새 계정이 지워지던 문제, 댓글 삭제 버튼의 보안 문제, 탈퇴 중 실패하면 데이터만 지워지던 문제, 잘못된 주소에서 화면이 멈추던 문제 등입니다.<br>같은 날: 화면 아래에 운영자 연락처와 개인정보처리방침 링크를 담은 하단 바를 넣었습니다.<br>같은 날: 가입을 두 단계(아이디와 동의 → 닉네임과 비밀번호)로 나누고 만 14세 이상 확인을 체크박스로 받게 했습니다. 마이 페이지(프로필, 본 기사 기록, 내 댓글, 탈퇴)와 유저 페이지(좋아하는 분야·장르, 댓글 기록)를 붙였습니다.<br>같은 날: 남은 소식 19건의 출처를 공식 계정과 예매처로 더 바꿨습니다. 남은 4건도 공식 출처로 바꿔 87건 모두 공식 출처입니다.<br>2026년 12월 21일 밤: 출처를 공식 X 게시글과 공식 유튜브 채널로 바꿨습니다(58건). 게임 소식 몇 건은 공식 게시글과 다른 내용을 바로잡았습니다.<br>같은 날: 상단바에 로그인 버튼을 넣고, 구글·이메일·아이디 로그인과 기사 댓글을 붙였습니다(Firebase). 글 읽기는 로그인 없이 되고 댓글 쓰기만 로그인이 필요합니다.<br>같은 날: 카드를 누르면 팝업 대신 기사 페이지(#news/…)가 열리게 바꿨습니다. 만화 분야에서 주요 뉴스와 겹친 카드가 빠지던 문제를 고치고, 림버스 컴퍼니 카드 3건의 사진을 넣었습니다.<br>2026년 12월 21일: 새 소식 10건을 넣고 2건을 고쳤습니다. 모두 37건입니다.<br>같은 날: 음악 소식 3건을 더 넣어 모두 40건입니다.<br>같은 날: 날짜가 정해지지 않은 소식도 넣을 수 있게 하고, 장송의 프리렌 3기 소식을 더해 모두 41건입니다.<br>같은 날: 중요도 표시를 없애고, 헤드라인을 최근 소식으로 바꾸고, 애니 소식 12건을 더해 모두 53건입니다.<br>같은 날: 점프 페스타 2027 발표를 중심으로 20건을 더해 모두 73건입니다.<br>같은 날: 국내 행사와 공연, 게임, 점프 외 애니 14건을 더해 모두 87건입니다.<br>2026년 11월 30일: 화면을 뉴스형으로 바꿨습니다. 위에 주요 뉴스, 아래에 분야별로 옆으로 넘기는 사진 카드가 놓이고, 카드를 누르면 기사가 열립니다. 일정은 별도 창으로 옮겼습니다. 사진은 원문 사이트 이미지를 불러옵니다.<br>같은 날: 첫 화면은 분야마다 5개까지만 보이고, 더보기를 누르면 분야별 페이지로 넘어가게 바꿨습니다.<br>같은 날: 공식 X 계정 14개를 연결된 브라우저로 직접 확인해 새 소식 5건을 넣고 기존 6건을 고쳤습니다. 모두 27건입니다.<br>그 이전: 소식 7건을 수동 입력했습니다.';
 addEventListener('hashchange',route);route();loginBtn();fbInit().catch(()=>{F.known=true;if(location.hash==='#me'||location.hash.startsWith('#user/'))route();const b=$('cmt');if(b)b.innerHTML='<p class="empty">로그인 서비스를 불러오지 못했습니다.</p>'});
 </script>
 </body>
