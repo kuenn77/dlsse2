@@ -37,7 +37,7 @@ h1 .home{color:inherit;text-decoration:none}h1{margin:0 auto 0 0;font-size:1.1re
 .rxb:hover{border-color:var(--ink);color:var(--ink)}
 .rxb.up[aria-pressed="true"]{color:#e0245e;border-color:#e0245e}
 .rxb.down[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
-.rxb.up span{font-size:1rem;line-height:1}
+
 .replies{list-style:none;margin:.6rem 0 0;padding:0 0 0 .9rem;border-left:2px solid var(--line);grid-column:2}
 .clist li.gone .replies{margin-left:0}
 .clist .replies li{border-bottom:0;padding:.55rem 0}
@@ -50,6 +50,13 @@ h1 .home{color:inherit;text-decoration:none}h1{margin:0 auto 0 0;font-size:1.1re
 .crop img{position:absolute;left:0;top:0;max-width:none;transform-origin:center;pointer-events:none}
 .cmask{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.55);outline:2px solid rgba(255,255,255,.85);outline-offset:-2px;pointer-events:none}
 .cctl{flex:1;min-width:12rem;display:grid;gap:.6rem}.cctl label{display:grid;gap:.3rem;font-size:.9rem}.cctl input[type=range]{width:100%}.cctl .hint,.cctl p{margin:0}
+.popd{width:min(24rem,calc(100vw - 2rem));padding:1.4rem 1.4rem 1.1rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.popd::backdrop{background:rgba(0,0,0,.5)}
+.popm{margin:0 0 1.2rem;line-height:1.6;white-space:pre-wrap}
+.popb{display:flex;justify-content:flex-end;gap:.5rem;margin:0}.popb .btn{margin:0;min-width:4.5rem;padding:.4rem 1rem;cursor:pointer}
+.btn.ghost{background:none;border-color:var(--line)}
+.btn.danger{background:#d93a3a;border-color:#d93a3a;color:#fff}
+.rxb svg{width:1rem;height:1rem;flex:none}
 img.ava{object-fit:cover;background:var(--line)}
 .ava{flex:none;display:inline-flex;align-items:center;justify-content:center;width:5.5rem;height:5.5rem;border-radius:50%;color:#fff;font-weight:700;font-size:2.2rem;line-height:1}
 .phead{display:flex;gap:1.25rem;align-items:flex-start;background:var(--surface);border:1px solid var(--line);padding:1.25rem;margin-bottom:1.25rem;flex-wrap:wrap}
@@ -697,6 +704,14 @@ $('lfNew').onsubmit=e=>{e.preventDefault();const nick=$('nwNick').value.trim();
  busy($('lfNew'),async()=>{try{await createProfile(F.user,nick);await doneSignup()}catch(x){$('nwErr').textContent=errText(x)}})};
 /* 가입이 끝나면 바로 로그인 상태로 두지 않고, 로그아웃한 뒤 홈에서 다시 로그인하게 함 */
 async function doneSignup(em){F.pendingNew=false;await F.Au.signOut(F.auth).catch(()=>{});F.user=null;F.prof=null;loginBtn();go('#');toast(em?em+' 로 인증 메일을 보냈습니다. 메일 속 링크를 누른 뒤, 오른쪽 위 「로그인」에서 이메일로 로그인해 주세요. (스팸함도 확인해 주세요)':'가입이 끝났습니다. 오른쪽 위 「로그인」을 눌러 로그인해 주세요.')}
+/* 사이트 안 팝업(브라우저 기본 창 대신) */
+function pop(msg,o={}){return new Promise(res=>{let d=$('popd');if(!d){d=document.createElement('dialog');d.id='popd';d.className='popd';document.body.appendChild(d)}
+ d.innerHTML=`<p class="popm"></p><p class="popb">${o.cancel?`<button type="button" class="btn ghost" data-pop="0">${esc(o.cancel)}</button>`:''}<button type="button" class="btn${o.danger?' danger':''}" data-pop="1">${esc(o.ok||'확인')}</button></p>`;
+ d.querySelector('.popm').textContent=msg;
+ const done=v=>{d.onclose=null;if(d.open)d.close();res(v)};
+ d.querySelectorAll('[data-pop]').forEach(b=>b.onclick=e=>{e.stopPropagation();done(b.dataset.pop==='1')});
+ d.onclose=()=>res(false);d.onclick=e=>{if(e.target===d)done(false)};
+ d.showModal();d.querySelector('[data-pop="1"]').focus()})}
 function toast(t){let b=$('toast');if(!b){b=document.createElement('p');b.id='toast';b.setAttribute('role','status');document.body.appendChild(b)}b.textContent=t;b.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>b.hidden=true,6000)}
 /* 동의하지 않고 나가면: 방금 만든 구글 계정은 지우고, 원래 있던 계정은 로그아웃만 */
 A$('nwCancel').onclick=async()=>{const u=F.user;F.pendingNew=false;
@@ -726,7 +741,7 @@ function loadComments(id){
  let cms=[],P={},RX={},rxErr='';
  const one=(c,rep)=>{const pr=P[c.uid],nm=(pr&&pr.name)||c.name,href='#user/'+encodeURIComponent(c.uid),x=RX[c.id]||{u:0,d:0,m:0};
    return `<li class="c${rep?' rep':''}"><a class="cava" href="${href}" tabindex="-1" aria-hidden="true">${avatar(nm,c.uid,pr&&pr.photo)}</a><div class="cb"><div class="chd"><a class="who" href="${href}">${esc(nm)}</a><time>${ago(tsMs(c.ts))}</time>${me&&F.user.uid===c.uid?`<button class="flag" data-cdel="${esc(c.id)}">삭제</button>`:''}</div><p>${esc(c.text)}</p>
-<div class="rx"><button type="button" class="rxb up" data-rx="${esc(c.id)}" data-v="1" aria-pressed="${x.m===1}" aria-label="좋아요 ${x.u}"><span aria-hidden="true">${x.m===1?'♥':'♡'}</span> ${x.u}</button><button type="button" class="rxb down" data-rx="${esc(c.id)}" data-v="-1" aria-pressed="${x.m===-1}" aria-label="싫어요 ${x.d}"><span aria-hidden="true">👎</span> ${x.d}</button>${rep?'':`<button type="button" class="rxb rpb" data-reply="${esc(c.id)}" aria-expanded="${F.rOpen===c.id}">답글</button>`}</div>
+<div class="rx"><button type="button" class="rxb up" data-rx="${esc(c.id)}" data-v="1" aria-pressed="${x.m===1}" aria-label="좋아요 ${x.u}">${ICO.heart(x.m===1)} ${x.u}</button><button type="button" class="rxb down" data-rx="${esc(c.id)}" data-v="-1" aria-pressed="${x.m===-1}" aria-label="싫어요 ${x.d}">${ICO.down(x.m===-1)} ${x.d}</button>${rep?'':`<button type="button" class="rxb rpb" data-reply="${esc(c.id)}" aria-expanded="${F.rOpen===c.id}">답글</button>`}</div>
 ${!rep&&F.rOpen===c.id?`<div class="rform"><textarea id="rtext" maxlength="1000" rows="2" placeholder="${esc(nm)}님에게 답글">${esc(F.rText||'')}</textarea><p><button class="btn" data-rpost="${esc(c.id)}">답글 쓰기</button><button type="button" class="flag" data-reply="${esc(c.id)}">취소</button></p></div>`:''}</div></li>`};
  const draw=()=>{const L=$('clist');if(!L||F.aid!==id)return;
   const top=cms.filter(c=>!c.pid),kids={};cms.filter(c=>c.pid).forEach(c=>(kids[c.pid]=kids[c.pid]||[]).push(c));
@@ -748,12 +763,15 @@ ${!rep&&F.rOpen===c.id?`<div class="rform"><textarea id="rtext" maxlength="1000"
   e=>{rxErr=e.code==='permission-denied'?'공감 기능 준비 중입니다. (운영자: README의 새 Firestore 규칙을 게시해 주세요)':'';draw()});
  F.unsub=()=>{u1();u2()};
 }
+const svgI=(d,on)=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="${on?0:1.8}" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const ICO={heart:on=>svgI('M12 20.3l-1.2-1.1C6 14.9 3 12.2 3 8.8 3 6.1 5.1 4 7.8 4c1.6 0 3.1.7 4.2 1.9C13.1 4.7 14.6 4 16.2 4 18.9 4 21 6.1 21 8.8c0 3.4-3 6.1-7.8 10.4L12 20.3z',on),
+ down:on=>svgI('M15 4H7.2c-.7 0-1.3.4-1.6 1.1l-2.5 6c-.1.3-.1.5-.1.8V13c0 1 .8 1.8 1.8 1.8h5.4l-.8 3.9c-.1.5.1 1 .4 1.3l.9.9 5.3-5.3c.4-.4.6-.9.6-1.4V5.8C16.6 4.8 15.8 4 15 4zM18.6 4h2.4v10.6h-2.4z',on)};
 /* 공감: 같은 걸 다시 누르면 취소, 다른 걸 누르면 바꿈 */
 async function react(b){if(!F.user||F.pendingNew){openLogin();return}
  const cid=b.dataset.rx,v=+b.dataset.v,ref=F.Fs.doc(F.db,'reactions',cid+'_'+F.user.uid),on=b.getAttribute('aria-pressed')==='true';
  b.closest('.rx').querySelectorAll('button').forEach(x=>x.disabled=true);
  try{if(on)await F.Fs.deleteDoc(ref);else await F.Fs.setDoc(ref,{aid:F.aid,cid,uid:F.user.uid,v})}
- catch(x){alert(x&&x.code==='permission-denied'?'공감 기능이 아직 준비되지 않았습니다.':'공감하지 못했습니다. '+errText(x))}
+ catch(x){pop(x&&x.code==='permission-denied'?'공감 기능이 아직 준비되지 않았습니다.':'공감하지 못했습니다. '+errText(x))}
  finally{b.closest('.rx')&&b.closest('.rx').querySelectorAll('button').forEach(x=>x.disabled=false)}}
 function loadCommentsRedraw(){F.redraw&&F.redraw()}
 document.addEventListener('input',e=>{if(e.target.id==='rtext')F.rText=e.target.value});
@@ -878,8 +896,8 @@ document.addEventListener('click',e=>{if(!CR)return;const id=e.target.id;
 document.addEventListener('click',e=>{if(e.target.id!=='pfDel')return;F.newPhoto='';$('pfPrev').innerHTML=avatar($('pfName').value,F.user.uid,'');e.target.hidden=true;$('pfMsg').textContent='「저장」을 누르면 사진이 지워집니다.'});
 async function withdraw(){
  const u=F.user,pwAcc=u.providerData.some(x=>x.providerId==='password');
- if(pwAcc&&!($('wdPw')&&$('wdPw').value)){alert('탈퇴하려면 아래 칸에 비밀번호를 입력해 주세요.');$('wdPw')&&$('wdPw').focus();return}
- if(!confirm('정말 탈퇴할까요? 계정, 프로필, 댓글, 본 기사 기록이 모두 지워지고 되돌릴 수 없습니다.'))return;
+ if(pwAcc&&!($('wdPw')&&$('wdPw').value)){pop('탈퇴하려면 아래 칸에 비밀번호를 입력해 주세요.');$('wdPw')&&$('wdPw').focus();return}
+ if(!await pop('정말 탈퇴할까요? 계정, 프로필, 댓글, 본 기사 기록이 모두 지워지고 되돌릴 수 없습니다.',{ok:'탈퇴하기',cancel:'취소',danger:true}))return;
  try{
   /* 1. 본인 확인을 먼저 해서, 계정 삭제가 막혀 데이터만 지워지는 일이 없게 함 */
   if(pwAcc)await F.Au.reauthenticateWithCredential(u,F.Au.EmailAuthProvider.credential(u.email,$('wdPw').value));
@@ -890,8 +908,8 @@ async function withdraw(){
   refs.push(F.Fs.doc(F.db,'history',u.uid),uref(u.uid));
   for(let i=0;i<refs.length;i+=450){const b=F.Fs.writeBatch(F.db);refs.slice(i,i+450).forEach(r=>b.delete(r));await b.commit()}
   /* 3. 계정 삭제 */
-  await u.delete();alert('탈퇴했습니다. 그동안 이용해 주셔서 감사합니다.');location.hash='#'}
- catch(x){alert('탈퇴하지 못했습니다. '+errText(x))}
+  await u.delete();await pop('탈퇴했습니다. 그동안 이용해 주셔서 감사합니다.');location.hash='#'}
+ catch(x){pop('탈퇴하지 못했습니다. '+errText(x))}
 }
 
 function renderPrivacy(){document.title='개인정보처리방침 · 서브컬처 소식';
@@ -925,13 +943,13 @@ document.addEventListener('click',async e=>{
  if(b.dataset.reply){if(!F.user||F.pendingNew){openLogin();return}const k=b.dataset.reply;F.rOpen=F.rOpen===k?null:k;F.rText='';F.rFocus=!!F.rOpen;loadCommentsRedraw();return}
  if(!F.ready)return;
  if(b.id==='cpost'){const t=$('ctext').value.trim();if(!t)return;b.disabled=true;
-  try{await F.Fs.addDoc(F.Fs.collection(F.db,'comments'),{aid:F.aid,uid:F.user.uid,name:myName(),text:t,ts:F.Fs.serverTimestamp()});$('ctext').value=''}catch(x){alert('댓글을 올리지 못했습니다. '+errText(x))}b.disabled=false}
+  try{await F.Fs.addDoc(F.Fs.collection(F.db,'comments'),{aid:F.aid,uid:F.user.uid,name:myName(),text:t,ts:F.Fs.serverTimestamp()});$('ctext').value=''}catch(x){pop('댓글을 올리지 못했습니다. '+errText(x))}b.disabled=false}
  else if(b.dataset.rpost){const t=$('rtext').value.trim();if(!t)return;b.disabled=true;
-  try{await F.Fs.addDoc(F.Fs.collection(F.db,'comments'),{aid:F.aid,uid:F.user.uid,name:myName(),text:t,ts:F.Fs.serverTimestamp(),pid:b.dataset.rpost});F.rOpen=null;F.rText='';loadCommentsRedraw()}catch(x){alert('답글을 올리지 못했습니다. '+errText(x));b.disabled=false}}
- else if(b.dataset.cdel&&confirm('이 댓글을 지울까요?')){try{await F.Fs.deleteDoc(F.Fs.doc(F.db,'comments',b.dataset.cdel));if(location.hash.startsWith('#me'))route()}catch(x){alert('삭제하지 못했습니다. '+errText(x))}}
+  try{await F.Fs.addDoc(F.Fs.collection(F.db,'comments'),{aid:F.aid,uid:F.user.uid,name:myName(),text:t,ts:F.Fs.serverTimestamp(),pid:b.dataset.rpost});F.rOpen=null;F.rText='';loadCommentsRedraw()}catch(x){pop('답글을 올리지 못했습니다. '+errText(x));b.disabled=false}}
+ else if(b.dataset.cdel&&await pop('이 댓글을 지울까요?',{ok:'지우기',cancel:'취소',danger:true})){try{await F.Fs.deleteDoc(F.Fs.doc(F.db,'comments',b.dataset.cdel));if(location.hash.startsWith('#me'))route()}catch(x){pop('삭제하지 못했습니다. '+errText(x))}}
  else if(b.id==='logout'){await F.Au.signOut(F.auth);location.hash='#'}
  else if(b.id==='withdraw')withdraw();
- else if(b.id==='clearHist'&&confirm('본 기사 기록을 모두 지울까요?')){await F.Fs.setDoc(F.Fs.doc(F.db,'history',F.user.uid),{items:[]}).catch(()=>{});route()}
+ else if(b.id==='clearHist'&&await pop('본 기사 기록을 모두 지울까요?',{ok:'지우기',cancel:'취소',danger:true})){await F.Fs.setDoc(F.Fs.doc(F.db,'history',F.user.uid),{items:[]}).catch(()=>{});route()}
  else if(b.id==='pwMail'){try{await F.Au.sendPasswordResetEmail(F.auth,F.user.email);$('pwMsg').textContent=' '+F.user.email+' 로 메일을 보냈습니다. 스팸함도 확인해 주세요.'}catch(x){$('pwMsg').textContent=' '+errText(x)}}
 });
 function renderArticle(id){
@@ -980,7 +998,7 @@ document.addEventListener('click',e=>{
  else if(t.dataset.close){$(t.dataset.close).close()}
 });
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&!(d.id==='login'&&F.pendingNew))d.close()}));
-$('logdate').innerHTML='같은 날: 댓글에 답글을 달 수 있게 했습니다. 위쪽 분야 메뉴의 소식 개수 숫자를 뺐습니다.<br>같은 날: 프로필 사진을 고른 뒤 끌어서 위치를 맞추고, 크기를 조절하고, 돌릴 수 있게 했습니다. 댓글에 좋아요(♥)·싫어요 공감을 달 수 있게 했습니다.<br>같은 날: 프로필 사진을 올릴 수 있게 했습니다(프로필 설정). 댓글 옆에 프로필 사진이 나오고, 닉네임을 바꾸면 예전 댓글에도 바뀐 닉네임이 보입니다.<br>2026년 12월 22일 밤: 로그인하면 오른쪽 위 내 이름을 눌러 마이 페이지, 프로필 설정, 계정, 로그아웃을 고르는 메뉴가 열립니다. 마이 페이지를 프로필 카드와 왼쪽 메뉴(홈·댓글·본 기사)로 새로 꾸미고, 유저 페이지도 같은 모양으로 맞췄습니다.<br>2026년 12월 22일 저녁: 이메일로 가입하면 인증 메일이 가고, 메일 속 링크를 눌러야 로그인할 수 있게 했습니다. 로그인 화면에 「비밀번호를 잊었어요」를 넣어 비밀번호를 메일로 새로 정할 수 있게 했습니다. 가입은 이메일로만 받습니다.<br>2026년 12월 22일 오후: 분야 페이지의 「첫 화면으로」 링크를 없앴습니다. 로그인하지 않은 채 마이 페이지로 가면 첫 화면으로 돌아가게 했습니다. 로그인 칸에 닉네임이나 한글을 넣으면 무엇이 틀렸는지 알려 주게 했습니다. 가입할 때 브라우저가 닉네임 대신 이메일(아이디)을 저장하게 고쳤습니다.<br>2026년 12월 22일: 로그인·가입 화면에서 구글 버튼을 아래에 길게 놓았습니다. 각 페이지의 "첫 화면" 같은 돌아가기 링크를 없애고, 맨 위 「서브컬처 소식」을 누르면 첫 화면으로 가게 했습니다. 휴대폰에서 맨 위 버튼 글자가 두 줄로 깨지던 것도 고쳤습니다.<br>같은 날: 로그인과 가입을 창 대신 별도 페이지(#login, #signup, #welcome)로 옮겼습니다. 프로필이 없거나 읽을 수 없는 사용자도 댓글 이름을 누르면 유저 페이지가 뜨게 고쳤습니다.<br>같은 날: 코드 리뷰로 찾은 문제를 고쳤습니다. 로그인 창을 실수로 닫으면 새 계정이 지워지던 문제, 댓글 삭제 버튼의 보안 문제, 탈퇴 중 실패하면 데이터만 지워지던 문제, 잘못된 주소에서 화면이 멈추던 문제 등입니다.<br>같은 날: 화면 아래에 운영자 연락처와 개인정보처리방침 링크를 담은 하단 바를 넣었습니다.<br>같은 날: 가입을 두 단계(아이디와 동의 → 닉네임과 비밀번호)로 나누고 만 14세 이상 확인을 체크박스로 받게 했습니다. 마이 페이지(프로필, 본 기사 기록, 내 댓글, 탈퇴)와 유저 페이지(좋아하는 분야·장르, 댓글 기록)를 붙였습니다.<br>같은 날: 남은 소식 19건의 출처를 공식 계정과 예매처로 더 바꿨습니다. 남은 4건도 공식 출처로 바꿔 87건 모두 공식 출처입니다.<br>2026년 12월 21일 밤: 출처를 공식 X 게시글과 공식 유튜브 채널로 바꿨습니다(58건). 게임 소식 몇 건은 공식 게시글과 다른 내용을 바로잡았습니다.<br>같은 날: 상단바에 로그인 버튼을 넣고, 구글·이메일·아이디 로그인과 기사 댓글을 붙였습니다(Firebase). 글 읽기는 로그인 없이 되고 댓글 쓰기만 로그인이 필요합니다.<br>같은 날: 카드를 누르면 팝업 대신 기사 페이지(#news/…)가 열리게 바꿨습니다. 만화 분야에서 주요 뉴스와 겹친 카드가 빠지던 문제를 고치고, 림버스 컴퍼니 카드 3건의 사진을 넣었습니다.<br>2026년 12월 21일: 새 소식 10건을 넣고 2건을 고쳤습니다. 모두 37건입니다.<br>같은 날: 음악 소식 3건을 더 넣어 모두 40건입니다.<br>같은 날: 날짜가 정해지지 않은 소식도 넣을 수 있게 하고, 장송의 프리렌 3기 소식을 더해 모두 41건입니다.<br>같은 날: 중요도 표시를 없애고, 헤드라인을 최근 소식으로 바꾸고, 애니 소식 12건을 더해 모두 53건입니다.<br>같은 날: 점프 페스타 2027 발표를 중심으로 20건을 더해 모두 73건입니다.<br>같은 날: 국내 행사와 공연, 게임, 점프 외 애니 14건을 더해 모두 87건입니다.<br>2026년 11월 30일: 화면을 뉴스형으로 바꿨습니다. 위에 주요 뉴스, 아래에 분야별로 옆으로 넘기는 사진 카드가 놓이고, 카드를 누르면 기사가 열립니다. 일정은 별도 창으로 옮겼습니다. 사진은 원문 사이트 이미지를 불러옵니다.<br>같은 날: 첫 화면은 분야마다 5개까지만 보이고, 더보기를 누르면 분야별 페이지로 넘어가게 바꿨습니다.<br>같은 날: 공식 X 계정 14개를 연결된 브라우저로 직접 확인해 새 소식 5건을 넣고 기존 6건을 고쳤습니다. 모두 27건입니다.<br>그 이전: 소식 7건을 수동 입력했습니다.';
+$('logdate').innerHTML='같은 날: 댓글 지우기 같은 확인 창을 브라우저 기본 창 대신 사이트 안 팝업으로 바꿨습니다. 싫어요 아이콘을 하트와 같은 모양의 선 아이콘으로 바꿨습니다.<br>같은 날: 댓글에 답글을 달 수 있게 했습니다. 위쪽 분야 메뉴의 소식 개수 숫자를 뺐습니다.<br>같은 날: 프로필 사진을 고른 뒤 끌어서 위치를 맞추고, 크기를 조절하고, 돌릴 수 있게 했습니다. 댓글에 좋아요(♥)·싫어요 공감을 달 수 있게 했습니다.<br>같은 날: 프로필 사진을 올릴 수 있게 했습니다(프로필 설정). 댓글 옆에 프로필 사진이 나오고, 닉네임을 바꾸면 예전 댓글에도 바뀐 닉네임이 보입니다.<br>2026년 12월 22일 밤: 로그인하면 오른쪽 위 내 이름을 눌러 마이 페이지, 프로필 설정, 계정, 로그아웃을 고르는 메뉴가 열립니다. 마이 페이지를 프로필 카드와 왼쪽 메뉴(홈·댓글·본 기사)로 새로 꾸미고, 유저 페이지도 같은 모양으로 맞췄습니다.<br>2026년 12월 22일 저녁: 이메일로 가입하면 인증 메일이 가고, 메일 속 링크를 눌러야 로그인할 수 있게 했습니다. 로그인 화면에 「비밀번호를 잊었어요」를 넣어 비밀번호를 메일로 새로 정할 수 있게 했습니다. 가입은 이메일로만 받습니다.<br>2026년 12월 22일 오후: 분야 페이지의 「첫 화면으로」 링크를 없앴습니다. 로그인하지 않은 채 마이 페이지로 가면 첫 화면으로 돌아가게 했습니다. 로그인 칸에 닉네임이나 한글을 넣으면 무엇이 틀렸는지 알려 주게 했습니다. 가입할 때 브라우저가 닉네임 대신 이메일(아이디)을 저장하게 고쳤습니다.<br>2026년 12월 22일: 로그인·가입 화면에서 구글 버튼을 아래에 길게 놓았습니다. 각 페이지의 "첫 화면" 같은 돌아가기 링크를 없애고, 맨 위 「서브컬처 소식」을 누르면 첫 화면으로 가게 했습니다. 휴대폰에서 맨 위 버튼 글자가 두 줄로 깨지던 것도 고쳤습니다.<br>같은 날: 로그인과 가입을 창 대신 별도 페이지(#login, #signup, #welcome)로 옮겼습니다. 프로필이 없거나 읽을 수 없는 사용자도 댓글 이름을 누르면 유저 페이지가 뜨게 고쳤습니다.<br>같은 날: 코드 리뷰로 찾은 문제를 고쳤습니다. 로그인 창을 실수로 닫으면 새 계정이 지워지던 문제, 댓글 삭제 버튼의 보안 문제, 탈퇴 중 실패하면 데이터만 지워지던 문제, 잘못된 주소에서 화면이 멈추던 문제 등입니다.<br>같은 날: 화면 아래에 운영자 연락처와 개인정보처리방침 링크를 담은 하단 바를 넣었습니다.<br>같은 날: 가입을 두 단계(아이디와 동의 → 닉네임과 비밀번호)로 나누고 만 14세 이상 확인을 체크박스로 받게 했습니다. 마이 페이지(프로필, 본 기사 기록, 내 댓글, 탈퇴)와 유저 페이지(좋아하는 분야·장르, 댓글 기록)를 붙였습니다.<br>같은 날: 남은 소식 19건의 출처를 공식 계정과 예매처로 더 바꿨습니다. 남은 4건도 공식 출처로 바꿔 87건 모두 공식 출처입니다.<br>2026년 12월 21일 밤: 출처를 공식 X 게시글과 공식 유튜브 채널로 바꿨습니다(58건). 게임 소식 몇 건은 공식 게시글과 다른 내용을 바로잡았습니다.<br>같은 날: 상단바에 로그인 버튼을 넣고, 구글·이메일·아이디 로그인과 기사 댓글을 붙였습니다(Firebase). 글 읽기는 로그인 없이 되고 댓글 쓰기만 로그인이 필요합니다.<br>같은 날: 카드를 누르면 팝업 대신 기사 페이지(#news/…)가 열리게 바꿨습니다. 만화 분야에서 주요 뉴스와 겹친 카드가 빠지던 문제를 고치고, 림버스 컴퍼니 카드 3건의 사진을 넣었습니다.<br>2026년 12월 21일: 새 소식 10건을 넣고 2건을 고쳤습니다. 모두 37건입니다.<br>같은 날: 음악 소식 3건을 더 넣어 모두 40건입니다.<br>같은 날: 날짜가 정해지지 않은 소식도 넣을 수 있게 하고, 장송의 프리렌 3기 소식을 더해 모두 41건입니다.<br>같은 날: 중요도 표시를 없애고, 헤드라인을 최근 소식으로 바꾸고, 애니 소식 12건을 더해 모두 53건입니다.<br>같은 날: 점프 페스타 2027 발표를 중심으로 20건을 더해 모두 73건입니다.<br>같은 날: 국내 행사와 공연, 게임, 점프 외 애니 14건을 더해 모두 87건입니다.<br>2026년 11월 30일: 화면을 뉴스형으로 바꿨습니다. 위에 주요 뉴스, 아래에 분야별로 옆으로 넘기는 사진 카드가 놓이고, 카드를 누르면 기사가 열립니다. 일정은 별도 창으로 옮겼습니다. 사진은 원문 사이트 이미지를 불러옵니다.<br>같은 날: 첫 화면은 분야마다 5개까지만 보이고, 더보기를 누르면 분야별 페이지로 넘어가게 바꿨습니다.<br>같은 날: 공식 X 계정 14개를 연결된 브라우저로 직접 확인해 새 소식 5건을 넣고 기존 6건을 고쳤습니다. 모두 27건입니다.<br>그 이전: 소식 7건을 수동 입력했습니다.';
 addEventListener('hashchange',route);route();loginBtn();fbInit().catch(()=>{F.known=true;if(MEP(location.hash)||location.hash.startsWith('#user/'))route();const b=$('cmt');if(b)b.innerHTML='<p class="empty">로그인 서비스를 불러오지 못했습니다.</p>'});
 </script>
 </body>
