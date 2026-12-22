@@ -18,9 +18,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--surface);border-bottom:1px solid var(--line)}
 .bar{max-width:76rem;margin:0 auto;padding:.6rem 1.25rem .3rem;display:flex;align-items:center;gap:.6rem}
-h1{margin:0 auto 0 0;font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
+h1 .home{color:inherit;text-decoration:none}h1{margin:0 auto 0 0;font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
 .tool{background:none;border:1px solid var(--line);padding:.1rem .8rem;font-size:.9rem}
 .tool:hover{border-color:var(--ink)}
+.tool,h1{white-space:nowrap}
+@media (max-width:26rem){.bar{padding-left:.75rem;padding-right:.75rem;gap:.35rem}h1{font-size:1rem}.tool{padding:.1rem .5rem;font-size:.85rem}}
 .genres{max-width:76rem;margin:0 auto;padding:.15rem 1.25rem .5rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
 .genres ul{list-style:none;margin:0;padding:0;display:flex;gap:1.1rem;overflow-x:auto}
 .genres li a{display:block;text-decoration:none;border-bottom:2px solid transparent;padding:.15rem 0;color:var(--muted);white-space:nowrap}
@@ -128,7 +130,7 @@ dialog::backdrop{background:rgba(10,15,20,.6)}
 .lmode{margin-bottom:1rem!important}
 .lf .steps{margin:0;font-size:.82rem;color:var(--muted);font-weight:600}
 .lf .hint,.page .hint{margin:0;font-size:.85rem;color:var(--muted)}
-.lf .btns{display:flex;flex-wrap:wrap;gap:.5rem;margin:0}.lf .btns .btn{margin:0}
+.lf .btns{display:flex;flex-wrap:wrap;gap:.5rem;margin:0}.lf .btns .btn{margin:0}.lf .btns.col{flex-direction:column}.lf .btns.col .btn{width:100%;padding:.55rem .9rem;text-align:center}
 .btn:disabled{opacity:.5;cursor:default}
 .prof{display:grid;gap:1rem;max-width:36rem}
 .prof label{display:grid;gap:.25rem;font-size:.9rem}
@@ -215,7 +217,7 @@ th{font-weight:600;border-bottom-color:var(--ink)}
 </head>
 <body>
 <header class="top">
-<div class="bar"><h1>서브컬처 소식</h1><button class="tool" data-open="cal" aria-haspopup="dialog">일정</button><button class="tool" data-open="notice" aria-haspopup="dialog">공지</button><button class="tool" id="loginBtn">로그인</button></div>
+<div class="bar"><h1><a href="#" class="home">서브컬처 소식</a></h1><button class="tool" data-open="cal" aria-haspopup="dialog">일정</button><button class="tool" data-open="notice" aria-haspopup="dialog">공지</button><button class="tool" id="loginBtn">로그인</button></div>
 <nav class="genres" aria-label="분야 보기"><ul id="cats"></ul><span class="state" id="state"></span></nav>
 </header>
 <main id="main"></main>
@@ -309,7 +311,7 @@ th{font-weight:600;border-bottom-color:var(--ink)}
 <label>아이디 또는 이메일<input id="inId" autocomplete="username" required></label>
 <label>비밀번호<input id="inPw" type="password" autocomplete="current-password" required></label>
 <p class="err" id="inErr" role="alert"></p>
-<p class="btns"><button class="btn">로그인</button><button type="button" class="btn" data-google="in">구글로 계속하기</button></p>
+<p class="btns col"><button class="btn">로그인</button><button type="button" class="btn" data-google="in">구글로 계속하기</button></p>
 </form>
 <form id="lfUp1" class="lf" hidden>
 <p class="steps">1/2 단계 · 아이디와 동의</p>
@@ -319,7 +321,7 @@ th{font-weight:600;border-bottom-color:var(--ink)}
 <label class="agree"><input type="checkbox" id="up14"><span>[필수] 만 14세 이상입니다. 만 14세 미만은 가입할 수 없습니다.</span></label>
 <details class="pol"></details>
 <p class="err" id="up1Err" role="alert"></p>
-<p class="btns"><button class="btn">다음</button><button type="button" class="btn" data-google="up">구글로 가입하기</button></p>
+<p class="btns col"><button class="btn">다음</button><button type="button" class="btn" data-google="up">구글로 가입하기</button></p>
 </form>
 <form id="lfUp2" class="lf" hidden>
 <p class="steps">2/2 단계 · 닉네임과 비밀번호</p>
@@ -484,7 +486,7 @@ function render(){
  const v=visible().sort(order);let h='';
  if(S.cat){
   const r=v.filter(i=>i.cat===S.cat);
-  h=`<p class="back"><a href="#">← 첫 화면</a></p><h2 class="sec">${S.cat} 소식<span>${r.length}건 · 가까운 일정부터, 지난 소식은 뒤에</span></h2>`+(r.length?`<section class="grid">${r.map(i=>tile(i)).join('')}</section>`:`<p class="empty">${S.cat} 분야에 소식이 아직 없습니다.</p>`);
+  h=`<h2 class="sec">${S.cat} 소식<span>${r.length}건 · 가까운 일정부터, 지난 소식은 뒤에</span></h2>`+(r.length?`<section class="grid">${r.map(i=>tile(i)).join('')}</section>`:`<p class="empty">${S.cat} 분야에 소식이 아직 없습니다.</p>`);
   $('main').innerHTML=h;document.title=S.cat+' · 서브컬처 소식';return}
  document.title='서브컬처 소식';
  // 헤드라인: 발표일(pub)이 최근인 순. pub이 없으면 이미 지난 date를 쓴다
@@ -625,7 +627,7 @@ function renderAuth(h){
  if(form!=='lfNew'&&F.user&&!F.pendingNew){go('#me');return}
  if(form==='lfUp2'&&!A$('upShow').textContent){go('#signup');return}
  document.title=T[form]+' · 서브컬처 소식';
- $('main').innerHTML='<article class="page authpage">'+(form==='lfNew'?'':'<p class="back"><a href="'+esc(F.back||'#')+'">← 돌아가기</a></p>')+'<h2 class="ptitle" id="authTitle"></h2></article>';
+ $('main').innerHTML='<article class="page authpage"><h2 class="ptitle" id="authTitle"></h2></article>';
  $('main').querySelector('.authpage').appendChild(AUTH);showForm(form);
  if(!F.ready)A$(form==='lfIn'?'inErr':form==='lfUp1'?'up1Err':form==='lfUp2'?'up2Err':'nwErr').textContent=FB.apiKey?'로그인 서비스를 불러오지 못했습니다. 잠시 뒤에 새로고침해 주세요.':'로그인 기능이 아직 연결되지 않았습니다. (README 참고)';
  const f=A$(form).querySelector('input:not([type=checkbox])');if(f)f.focus({preventScroll:true});
@@ -663,7 +665,7 @@ const chip=(name,v,on)=>`<label><input type="checkbox" name="${name}" value="${e
 const chipView=a=>a&&a.length?`<p class="chipv">${a.map(x=>`<span>${esc(x)}</span>`).join('')}</p>`:'<p class="empty">아직 고르지 않았습니다.</p>';
 async function renderMe(){const tok=S.rt,stale=()=>tok!==S.rt;
  document.title='마이 페이지 · 서브컬처 소식';
- const top='<article class="page"><p class="back"><a href="#">← 첫 화면</a></p><h2 class="ptitle">마이 페이지</h2>';
+ const top='<article class="page"><h2 class="ptitle">마이 페이지</h2>';
  if(!FB.apiKey){$('main').innerHTML=top+'<p class="empty">로그인 기능이 아직 연결되지 않았습니다.</p></article>';return}
  if(!F.known){$('main').innerHTML=top+'<p class="empty">불러오는 중입니다.</p></article>';return}
  if(!F.ready){$('main').innerHTML=top+'<p class="empty">로그인 서비스를 불러오지 못했습니다. 잠시 뒤에 새로고침해 주세요.</p></article>';return}
@@ -716,11 +718,11 @@ async function withdraw(){
 }
 
 function renderPrivacy(){document.title='개인정보처리방침 · 서브컬처 소식';
- $('main').innerHTML='<article class="page policy"><p class="back"><a href="#">← 첫 화면</a></p><h2 class="ptitle">개인정보처리방침</h2><p class="meta">로그인, 댓글, 마이 페이지를 쓸 때만 해당합니다. 글 읽기는 로그인 없이 됩니다.</p>'+POLICY.replace(/<summary>.*?<\/summary>/,'')+'</article>'}
+ $('main').innerHTML='<article class="page policy"><h2 class="ptitle">개인정보처리방침</h2><p class="meta">로그인, 댓글, 마이 페이지를 쓸 때만 해당합니다. 글 읽기는 로그인 없이 됩니다.</p>'+POLICY.replace(/<summary>.*?<\/summary>/,'')+'</article>'}
 /* 유저 페이지: 누구나 볼 수 있음 */
 async function renderUser(uid){const tok=S.rt,stale=()=>tok!==S.rt;
  document.title='유저 페이지 · 서브컬처 소식';
- const top='<article class="page"><p class="back"><a href="#">← 첫 화면</a></p>',none=m=>{$('main').innerHTML=top+'<p class="empty">'+m+'</p></article>'};
+ const top='<article class="page">',none=m=>{$('main').innerHTML=top+'<p class="empty">'+m+'</p></article>'};
  if(!okUid(uid)){none('없는 사용자이거나 탈퇴한 사용자입니다.');return}
  if(!F.ready){none(!FB.apiKey?'로그인 기능이 아직 연결되지 않았습니다.':!F.known?'불러오는 중입니다.':'로그인 서비스를 불러오지 못했습니다. 잠시 뒤에 새로고침해 주세요.');return}
  $('main').innerHTML=top+'<p class="empty">불러오는 중입니다.</p></article>';
@@ -756,11 +758,11 @@ document.addEventListener('click',async e=>{
 });
 function renderArticle(id){
  const i=byId(id);
- if(!i){$('main').innerHTML='<p class="back"><a href="#">← 첫 화면</a></p><p class="empty">없는 기사입니다.</p>';document.title='서브컬처 소식';return}
+ if(!i){$('main').innerHTML='<p class="empty">없는 기사입니다.</p>';document.title='서브컬처 소식';return}
  const bad=S.flags[id],has=i.body&&i.body.length;
  const body=(has?i.body:[i.sum]).map(p=>`<p>${p}</p>`).join('')+(has?'':'<p class="note">이 소식은 아직 요약만 정리돼 있습니다. 자세한 내용은 아래 원문에서 확인하세요.</p>');
  const more=ITEMS.filter(x=>x.cat===i.cat&&x.id!==id).sort(order).slice(0,4);
- $('main').innerHTML=`<article class="page"><p class="back"><a href="#${SLUG[i.cat]}">← ${i.cat} 소식</a></p>
+ $('main').innerHTML=`<article class="page">
 <p class="kicker"><b>${i.cat}</b>${relOf(i)} · ${i.type}</p>
 <h2 class="ptitle">${i.title}</h2>
 <p class="meta">${whenText(i)}${i.pub?' · 발표 '+i.pub.replace(/-/g,'.'):''} · ${i.src}</p>
@@ -800,7 +802,7 @@ document.addEventListener('click',e=>{
  else if(t.dataset.close){$(t.dataset.close).close()}
 });
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&!(d.id==='login'&&F.pendingNew))d.close()}));
-$('logdate').innerHTML='같은 날: 로그인과 가입을 창 대신 별도 페이지(#login, #signup, #welcome)로 옮겼습니다. 프로필이 없거나 읽을 수 없는 사용자도 댓글 이름을 누르면 유저 페이지가 뜨게 고쳤습니다.<br>같은 날: 코드 리뷰로 찾은 문제를 고쳤습니다. 로그인 창을 실수로 닫으면 새 계정이 지워지던 문제, 댓글 삭제 버튼의 보안 문제, 탈퇴 중 실패하면 데이터만 지워지던 문제, 잘못된 주소에서 화면이 멈추던 문제 등입니다.<br>같은 날: 화면 아래에 운영자 연락처와 개인정보처리방침 링크를 담은 하단 바를 넣었습니다.<br>같은 날: 가입을 두 단계(아이디와 동의 → 닉네임과 비밀번호)로 나누고 만 14세 이상 확인을 체크박스로 받게 했습니다. 마이 페이지(프로필, 본 기사 기록, 내 댓글, 탈퇴)와 유저 페이지(좋아하는 분야·장르, 댓글 기록)를 붙였습니다.<br>같은 날: 남은 소식 19건의 출처를 공식 계정과 예매처로 더 바꿨습니다. 남은 4건도 공식 출처로 바꿔 87건 모두 공식 출처입니다.<br>2026년 12월 21일 밤: 출처를 공식 X 게시글과 공식 유튜브 채널로 바꿨습니다(58건). 게임 소식 몇 건은 공식 게시글과 다른 내용을 바로잡았습니다.<br>같은 날: 상단바에 로그인 버튼을 넣고, 구글·이메일·아이디 로그인과 기사 댓글을 붙였습니다(Firebase). 글 읽기는 로그인 없이 되고 댓글 쓰기만 로그인이 필요합니다.<br>같은 날: 카드를 누르면 팝업 대신 기사 페이지(#news/…)가 열리게 바꿨습니다. 만화 분야에서 주요 뉴스와 겹친 카드가 빠지던 문제를 고치고, 림버스 컴퍼니 카드 3건의 사진을 넣었습니다.<br>2026년 12월 21일: 새 소식 10건을 넣고 2건을 고쳤습니다. 모두 37건입니다.<br>같은 날: 음악 소식 3건을 더 넣어 모두 40건입니다.<br>같은 날: 날짜가 정해지지 않은 소식도 넣을 수 있게 하고, 장송의 프리렌 3기 소식을 더해 모두 41건입니다.<br>같은 날: 중요도 표시를 없애고, 헤드라인을 최근 소식으로 바꾸고, 애니 소식 12건을 더해 모두 53건입니다.<br>같은 날: 점프 페스타 2027 발표를 중심으로 20건을 더해 모두 73건입니다.<br>같은 날: 국내 행사와 공연, 게임, 점프 외 애니 14건을 더해 모두 87건입니다.<br>2026년 11월 30일: 화면을 뉴스형으로 바꿨습니다. 위에 주요 뉴스, 아래에 분야별로 옆으로 넘기는 사진 카드가 놓이고, 카드를 누르면 기사가 열립니다. 일정은 별도 창으로 옮겼습니다. 사진은 원문 사이트 이미지를 불러옵니다.<br>같은 날: 첫 화면은 분야마다 5개까지만 보이고, 더보기를 누르면 분야별 페이지로 넘어가게 바꿨습니다.<br>같은 날: 공식 X 계정 14개를 연결된 브라우저로 직접 확인해 새 소식 5건을 넣고 기존 6건을 고쳤습니다. 모두 27건입니다.<br>그 이전: 소식 7건을 수동 입력했습니다.';
+$('logdate').innerHTML='2026년 12월 22일: 로그인·가입 화면에서 구글 버튼을 아래에 길게 놓았습니다. 각 페이지의 "첫 화면" 같은 돌아가기 링크를 없애고, 맨 위 「서브컬처 소식」을 누르면 첫 화면으로 가게 했습니다. 휴대폰에서 맨 위 버튼 글자가 두 줄로 깨지던 것도 고쳤습니다.<br>같은 날: 로그인과 가입을 창 대신 별도 페이지(#login, #signup, #welcome)로 옮겼습니다. 프로필이 없거나 읽을 수 없는 사용자도 댓글 이름을 누르면 유저 페이지가 뜨게 고쳤습니다.<br>같은 날: 코드 리뷰로 찾은 문제를 고쳤습니다. 로그인 창을 실수로 닫으면 새 계정이 지워지던 문제, 댓글 삭제 버튼의 보안 문제, 탈퇴 중 실패하면 데이터만 지워지던 문제, 잘못된 주소에서 화면이 멈추던 문제 등입니다.<br>같은 날: 화면 아래에 운영자 연락처와 개인정보처리방침 링크를 담은 하단 바를 넣었습니다.<br>같은 날: 가입을 두 단계(아이디와 동의 → 닉네임과 비밀번호)로 나누고 만 14세 이상 확인을 체크박스로 받게 했습니다. 마이 페이지(프로필, 본 기사 기록, 내 댓글, 탈퇴)와 유저 페이지(좋아하는 분야·장르, 댓글 기록)를 붙였습니다.<br>같은 날: 남은 소식 19건의 출처를 공식 계정과 예매처로 더 바꿨습니다. 남은 4건도 공식 출처로 바꿔 87건 모두 공식 출처입니다.<br>2026년 12월 21일 밤: 출처를 공식 X 게시글과 공식 유튜브 채널로 바꿨습니다(58건). 게임 소식 몇 건은 공식 게시글과 다른 내용을 바로잡았습니다.<br>같은 날: 상단바에 로그인 버튼을 넣고, 구글·이메일·아이디 로그인과 기사 댓글을 붙였습니다(Firebase). 글 읽기는 로그인 없이 되고 댓글 쓰기만 로그인이 필요합니다.<br>같은 날: 카드를 누르면 팝업 대신 기사 페이지(#news/…)가 열리게 바꿨습니다. 만화 분야에서 주요 뉴스와 겹친 카드가 빠지던 문제를 고치고, 림버스 컴퍼니 카드 3건의 사진을 넣었습니다.<br>2026년 12월 21일: 새 소식 10건을 넣고 2건을 고쳤습니다. 모두 37건입니다.<br>같은 날: 음악 소식 3건을 더 넣어 모두 40건입니다.<br>같은 날: 날짜가 정해지지 않은 소식도 넣을 수 있게 하고, 장송의 프리렌 3기 소식을 더해 모두 41건입니다.<br>같은 날: 중요도 표시를 없애고, 헤드라인을 최근 소식으로 바꾸고, 애니 소식 12건을 더해 모두 53건입니다.<br>같은 날: 점프 페스타 2027 발표를 중심으로 20건을 더해 모두 73건입니다.<br>같은 날: 국내 행사와 공연, 게임, 점프 외 애니 14건을 더해 모두 87건입니다.<br>2026년 11월 30일: 화면을 뉴스형으로 바꿨습니다. 위에 주요 뉴스, 아래에 분야별로 옆으로 넘기는 사진 카드가 놓이고, 카드를 누르면 기사가 열립니다. 일정은 별도 창으로 옮겼습니다. 사진은 원문 사이트 이미지를 불러옵니다.<br>같은 날: 첫 화면은 분야마다 5개까지만 보이고, 더보기를 누르면 분야별 페이지로 넘어가게 바꿨습니다.<br>같은 날: 공식 X 계정 14개를 연결된 브라우저로 직접 확인해 새 소식 5건을 넣고 기존 6건을 고쳤습니다. 모두 27건입니다.<br>그 이전: 소식 7건을 수동 입력했습니다.';
 addEventListener('hashchange',route);route();loginBtn();fbInit().catch(()=>{F.known=true;if(location.hash==='#me'||location.hash.startsWith('#user/'))route();const b=$('cmt');if(b)b.innerHTML='<p class="empty">로그인 서비스를 불러오지 못했습니다.</p>'});
 </script>
 </body>
