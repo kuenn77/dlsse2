@@ -39,7 +39,7 @@
 
 1. Firebase 콘솔의 **Authentication → 로그인 방법**에서 `이메일/비밀번호`와 `Google`을 켭니다.
 2. **Authentication → 설정 → 승인된 도메인**에 `<아이디>.github.io`를 넣습니다.
-3. **Firestore Database → 규칙**에 아래 내용을 붙여 넣고 게시합니다. 댓글 공감 기능 때문에 `reactions` 규칙이 새로 들어갔습니다. 바뀔 때마다 전체를 다시 붙여 넣고 게시하세요.
+3. **Firestore Database → 규칙**에 아래 내용을 붙여 넣고 게시합니다. 댓글 공감(`reactions`)과 답글(`pid`) 때문에 규칙이 바뀌었습니다. 바뀔 때마다 전체를 다시 붙여 넣고 게시하세요.
 
 ```
 rules_version = '2';
@@ -51,7 +51,8 @@ service cloud.firestore {
       // 문서 이름은 사이트가 자동으로 만드는 20자 영숫자만, 이름은 내 프로필 닉네임과 같아야 함
       allow create: if request.auth != null
         && id.matches('^[A-Za-z0-9]{20}$')
-        && request.resource.data.keys().hasOnly(['aid','uid','name','text','ts'])
+        && request.resource.data.keys().hasOnly(['aid','uid','name','text','ts','pid'])
+        && (!('pid' in request.resource.data) || (request.resource.data.pid is string && request.resource.data.pid.size() <= 40))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.aid is string
         && request.resource.data.aid.size() <= 40
