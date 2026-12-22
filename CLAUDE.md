@@ -16,7 +16,7 @@
 ## 구조
 - 모든 것이 `index.html` 하나에 들어 있다. 데이터는 `const ITEMS=[...]`이고 한 줄에 한 항목이다.
   필드: id, img, date(YYYY-MM-DD / YYYY-MM / YYYY / 빈칸), end, pub(발표일), cat(애니/만화/게임/음악/행사), imp, title, sum, src, type('공식'), lang, url.
-- 라우팅(해시): `#anime` 등 분야별, `#news/<id>`, `#me`(마이 페이지), `#user/<uid>`(유저 페이지), `#privacy`, 로그인·가입 페이지들.
+- 라우팅(해시): `#anime` 등 분야별, `#news/<id>`, `#me`·`#me/comments`·`#me/history`(마이 페이지, 갤로그식 왼쪽 메뉴), `#settings`(프로필 설정), `#account`(계정: 비밀번호 메일, 로그아웃, 탈퇴), `#user/<uid>`(유저 페이지), `#privacy`, 로그인·가입 페이지들.
 - 로그인: Firebase v10.12.2(gstatic에서 import). 이메일·비밀번호(아이디만 적으면 `@users.example.com`을 붙임)와 Google 팝업을 쓴다.
   Firestore 컬렉션은 `comments`, `users/{uid}`, `history/{uid}`이다.
 - 가입 흐름:
@@ -24,6 +24,7 @@
   - 이메일 인증: 가입 직후 인증 메일(링크)을 보내고, 인증 전에는 로그인을 막는다(`needVerify`). 로그인 화면에 「인증 메일 다시 보내기」「비밀번호를 잊었어요」(재설정 메일)가 있다. 6자리 코드 방식은 메일 서버가 필요해서 안 했다.
   - Google 가입: 계정이 없으면 `#welcome`(닉네임만 받는 "가입" 페이지)으로 간다.
   - 가입이 끝나면 **로그아웃하고 홈으로 보내 다시 로그인하게** 하고, toast로 안내한다.
+- 로그인하면 상단 이름 버튼이 메뉴(`#umenu`)를 연다: 마이 페이지, 내 유저 페이지, 내 댓글, 본 기사, 프로필 설정, 계정, 로그아웃.
 - 연락처: sub.culture.n.e.w.s00@gmail.com (footer에 있음)
 - 소식을 고칠 때마다 공지(logdate)에 기록을 추가한다.
 

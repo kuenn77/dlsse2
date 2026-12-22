@@ -22,6 +22,29 @@ h1 .home{color:inherit;text-decoration:none}h1{margin:0 auto 0 0;font-size:1.1re
 .tool{background:none;border:1px solid var(--line);padding:.1rem .8rem;font-size:.9rem}
 .tool:hover{border-color:var(--ink)}
 .tool,h1{white-space:nowrap}
+.umw{position:relative}
+.umenu{position:absolute;right:0;top:calc(100% + .35rem);z-index:30;min-width:13rem;max-width:calc(100vw - 1.5rem);background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);padding:.35rem 0}
+.umenu a,.umenu button{display:block;width:100%;text-align:left;padding:.5rem 1rem;color:var(--ink);text-decoration:none;background:none;border:0;font:inherit;font-size:.92rem;cursor:pointer}
+.umenu a:hover,.umenu button:hover,.umenu a:focus-visible,.umenu button:focus-visible{background:var(--bg)}
+.umenu hr{border:0;border-top:1px solid var(--line);margin:.3rem 0}
+.umh{display:flex;align-items:center;gap:.6rem;padding:.5rem 1rem .7rem;border-bottom:1px solid var(--line);margin-bottom:.3rem}
+.umh b{display:block;font-size:.95rem}.umh small{display:block;color:var(--muted);font-size:.78rem;word-break:break-all}
+.umh .ava{width:2.2rem;height:2.2rem;font-size:1rem}
+.ava{flex:none;display:inline-flex;align-items:center;justify-content:center;width:5.5rem;height:5.5rem;border-radius:50%;color:#fff;font-weight:700;font-size:2.2rem;line-height:1}
+.phead{display:flex;gap:1.25rem;align-items:flex-start;background:var(--surface);border:1px solid var(--line);padding:1.25rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.pinfo{flex:1;min-width:0}.pname{margin:0 0 .3rem;font-size:1.6rem;line-height:1.3;word-break:break-all}
+.pbio{margin:0 0 .3rem;color:var(--ink)}.pmeta{margin:0 0 .5rem;color:var(--muted);font-size:.85rem}.pmeta:empty{display:none}
+.pacts{flex-basis:100%;display:flex;flex-wrap:wrap;gap:.5rem;margin:0}.pacts .btn{margin:0;font-size:.88rem}
+.glayout{display:grid;grid-template-columns:10rem minmax(0,1fr);gap:1.5rem;align-items:start}
+.gside{display:flex;flex-direction:column;gap:.35rem}
+.gside a{display:flex;justify-content:space-between;padding:.6rem .9rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-size:.95rem}
+.gside a[aria-current="page"]{background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:700}
+.gsec{margin-bottom:2rem}.gh{display:flex;align-items:baseline;gap:.35rem;margin:0 0 .5rem;padding-bottom:.45rem;border-bottom:2px solid var(--ink);font-size:1rem}
+.gc{color:var(--accent);font-weight:400;font-size:.88rem}.gmore{margin-left:auto;font-size:.85rem;font-weight:400;color:var(--muted)}
+.gempty{text-align:center;padding:2.5rem 0;border-bottom:1px solid var(--line)}
+.gpriv{color:var(--muted);font-size:.85rem}
+.acct{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1.2rem;margin:0 0 1rem}.acct dt{color:var(--muted)}.acct dd{margin:0;word-break:break-all}
+@media (max-width:40rem){.glayout{grid-template-columns:minmax(0,1fr);gap:1rem}.gside{flex-direction:row;overflow-x:auto}.gside a{flex:1;justify-content:center;gap:.3rem;padding:.5rem .6rem;white-space:nowrap}.ava{width:4rem;height:4rem;font-size:1.6rem}.phead{padding:1rem;gap:.9rem}.pname{font-size:1.3rem}}
 @media (max-width:26rem){.bar{padding-left:.75rem;padding-right:.75rem;gap:.35rem}h1{font-size:1rem}.tool{padding:.1rem .5rem;font-size:.85rem}}
 .genres{max-width:76rem;margin:0 auto;padding:.15rem 1.25rem .5rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
 .genres ul{list-style:none;margin:0;padding:0;display:flex;gap:1.1rem;overflow-x:auto}
@@ -219,7 +242,7 @@ th{font-weight:600;border-bottom-color:var(--ink)}
 </head>
 <body>
 <header class="top">
-<div class="bar"><h1><a href="#" class="home">서브컬처 소식</a></h1><button class="tool" data-open="cal" aria-haspopup="dialog">일정</button><button class="tool" data-open="notice" aria-haspopup="dialog">공지</button><button class="tool" id="loginBtn">로그인</button></div>
+<div class="bar"><h1><a href="#" class="home">서브컬처 소식</a></h1><button class="tool" data-open="cal" aria-haspopup="dialog">일정</button><button class="tool" data-open="notice" aria-haspopup="dialog">공지</button><span class="umw"><button class="tool" id="loginBtn" aria-haspopup="menu" aria-expanded="false">로그인</button><div class="umenu" id="umenu" role="menu" hidden></div></span></div>
 <nav class="genres" aria-label="분야 보기"><ul id="cats"></ul><span class="state" id="state"></span></nav>
 </header>
 <main id="main"></main>
@@ -522,7 +545,7 @@ function route(){S.rt=(S.rt||0)+1;const h=location.hash;
  if(typeof F!=='undefined'&&F.user&&F.pendingNew&&h!=='#welcome'&&h!=='#privacy'){location.hash='#welcome';return}
  if(!AUTHR[h]){F.back=h||'#';if(typeof F!=='undefined')F.lastForm=null}
  const g=Object.keys(SLUG).find(c=>'#'+SLUG[c]===h);S.cat=g||'';renderCats();
- if(h.startsWith('#news/'))renderArticle(dec(h.slice(6)));else if(h==='#me')renderMe();else if(h==='#privacy')renderPrivacy();else if(AUTHR[h])renderAuth(h);else if(h.startsWith('#user/'))renderUser(dec(h.slice(6)));else render();scrollTo({top:0})}
+ if(h.startsWith('#news/'))renderArticle(dec(h.slice(6)));else if(h==='#me'||h.startsWith('#me/'))renderMe(h.slice(4));else if(h==='#settings')renderSettings();else if(h==='#account')renderAccount();else if(h==='#privacy')renderPrivacy();else if(AUTHR[h])renderAuth(h);else if(h.startsWith('#user/'))renderUser(dec(h.slice(6)));else render();scrollTo({top:0})}
 /* 로그인·댓글·마이 페이지·유저 페이지: Firebase. README의 '로그인과 댓글 켜기'대로 아래 값을 채우면 켜집니다 */
 const FB={apiKey:'AIzaSyDO4FInY24Gq8JxI7UYRk_7cLTyHz1jVw0',authDomain:'asdf33-f78b1.firebaseapp.com',projectId:'asdf33-f78b1',appId:'1:394998960043:web:c876166d25559eeaecccee'};
 const AUTH=document.getElementById('authBox'),A$=id=>AUTH.querySelector('#'+id);
@@ -572,7 +595,7 @@ async function createProfile(u,name){
  await F.Fs.setDoc(uref(u.uid),p);F.prof={...p,joined:{seconds:Date.now()/1000}};F.pendingNew=false;
  if(u.displayName!==name)await F.Au.updateProfile(u,{displayName:name}).catch(()=>{});
 }
-function refresh(){const h=location.hash;if(h==='#me'||h.startsWith('#user/')||AUTHR[h])route();else if(h.startsWith('#news/')){const i=dec(h.slice(6));loadComments(i);recordView(i)}}
+function refresh(){const h=location.hash;if(MEP(h)||h.startsWith('#user/')||AUTHR[h])route();else if(h.startsWith('#news/')){const i=dec(h.slice(6));loadComments(i);recordView(i)}}
 
 /* 로그인 창 */
 function showForm(id){['lfIn','lfUp1','lfUp2','lfNew'].forEach(f=>A$(f).hidden=f!==id);if(F.lastForm!==id){AUTH.querySelectorAll('.lf .err,.lf .ok').forEach(e=>e.textContent='');A$('resendV').hidden=true}F.lastForm=id;
@@ -580,14 +603,26 @@ function showForm(id){['lfIn','lfUp1','lfUp2','lfNew'].forEach(f=>A$(f).hidden=f
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mode==='in')===(id==='lfIn')))}
 function openLogin(form){go(form==='lfUp1'?'#signup':'#login')}
 AUTH.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>go(b.dataset.mode==='in'?'#login':'#signup'));
-$('loginBtn').onclick=()=>go(F.user?(F.pendingNew?'#welcome':'#me'):'#login');
+$('loginBtn').onclick=e=>{e.stopPropagation();if(!F.user){go('#login');return}if(F.pendingNew){go('#welcome');return}
+ const m=$('umenu');if(!m.hidden){closeMenu();return}
+ const u=F.user,mail=u.email&&!u.email.endsWith('@users.example.com')?u.email:'';
+ m.innerHTML=`<div class="umh">${avatar(myName(),u.uid)}<div><b>${esc(myName())}</b>${mail?`<small>${esc(mail)}</small>`:''}</div></div>
+<a role="menuitem" href="#me">마이 페이지</a><a role="menuitem" href="#user/${encodeURIComponent(u.uid)}">내 유저 페이지</a><a role="menuitem" href="#me/comments">내 댓글</a><a role="menuitem" href="#me/history">본 기사</a>
+<hr><a role="menuitem" href="#settings">프로필 설정</a><a role="menuitem" href="#account">계정</a>
+<hr><button type="button" role="menuitem" id="umOut">로그아웃</button>`;
+ m.hidden=false;$('loginBtn').setAttribute('aria-expanded','true');m.querySelector('a').focus()};
+function closeMenu(){const m=$('umenu');if(m.hidden)return;m.hidden=true;$('loginBtn').setAttribute('aria-expanded','false')}
+document.addEventListener('click',e=>{if(e.target.id==='umOut'){closeMenu();F.Au.signOut(F.auth).then(()=>{location.hash='#'});return}if(!e.target.closest('#umenu')||e.target.closest('a'))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('umenu').hidden){closeMenu();$('loginBtn').focus()}});
+addEventListener('hashchange',closeMenu);
 const notReady=el=>{if(F.ready)return false;$(el).textContent='로그인 기능이 아직 연결되지 않았습니다.';return true};
 const validId=id=>id.includes('@')?/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id):/^[a-z0-9_.-]{3,20}$/.test(id.toLowerCase());
 const validNick=n=>n.length>=2&&n.length<=20;
 async function busy(form,fn){const b=form.querySelector('button.btn:not([type])')||form.querySelector('.btn');b.disabled=true;try{await fn()}finally{b.disabled=false}}
 
 const HAN=/[ㄱ-ㅎㅏ-ㅣ가-힣]/;
-const backTo=()=>F.back&&F.back!=='#me'?F.back:'#';
+const MEP=h=>h==='#me'||h.startsWith('#me/')||h==='#settings'||h==='#account';
+const backTo=()=>F.back&&!MEP(F.back)?F.back:'#';
 $('lfIn').onsubmit=e=>{e.preventDefault();if(notReady('inErr'))return;
  const lid=$('inId').value.trim();
  if(!validId(lid)){$('inErr').textContent=HAN.test(lid)?'닉네임으로는 로그인할 수 없습니다. 가입할 때 적은 이메일이나 아이디를 넣어 주세요.':'가입할 때 적은 이메일이나 아이디를 넣어 주세요.';return}
@@ -606,7 +641,7 @@ A$('resendV').onclick=()=>{const lid=$('inId').value.trim();$('inErr').textConte
   catch(x){$('inErr').textContent=errText(x)}finally{F.creating=false}})};
 A$('forgot').onclick=()=>{if(notReady('inErr'))return;const lid=$('inId').value.trim();$('inErr').textContent='';$('inOk').textContent='';
  if(!lid.includes('@')||!validId(lid)){$('inErr').textContent='위 이메일 칸에 가입한 이메일을 적고 다시 눌러 주세요.';return}
- (async()=>{try{await F.Au.sendPasswordResetEmail(F.auth,lid);$('inOk').textContent=lid+' 로 비밀번호를 새로 정하는 메일을 보냈습니다. (가입된 이메일일 때만 갑니다. 스팸함도 확인해 주세요.)'}catch(x){$('inErr').textContent=errText(x)}})()};
+ (async()=>{try{await F.Au.sendPasswordResetEmail(F.auth,lid);$('inOk').textContent=lid+' 로 비밀번호를 새로 정하는 메일을 보냈습니다. 몇 분 지나도 안 오면(스팸함도 확인) 이 이메일로 가입한 적이 없거나 구글로 가입한 계정입니다. 구글로 가입했다면 아래 「구글로 계속하기」를 눌러 주세요.'}catch(x){$('inErr').textContent=errText(x)}})()};
 $('lfUp1').onsubmit=e=>{e.preventDefault();const id=$('upId').value.trim();
  if(!id.includes('@')||!validId(id)){$('up1Err').textContent='이메일 형식이 맞지 않습니다. 예: name@gmail.com';return}
  if(!$('upPriv').checked){$('up1Err').textContent='개인정보 수집·이용에 동의해야 가입할 수 있습니다.';return}
@@ -688,34 +723,61 @@ async function recordView(id){
 /* 마이 페이지 */
 const chip=(name,v,on)=>`<label><input type="checkbox" name="${name}" value="${esc(v)}"${on?' checked':''}>${esc(v)}</label>`;
 const chipView=a=>a&&a.length?`<p class="chipv">${a.map(x=>`<span>${esc(x)}</span>`).join('')}</p>`:'<p class="empty">아직 고르지 않았습니다.</p>';
-async function renderMe(){const tok=S.rt,stale=()=>tok!==S.rt;
- document.title='마이 페이지 · 서브컬처 소식';
- const top='<article class="page"><h2 class="ptitle">마이 페이지</h2>';
- if(!FB.apiKey){$('main').innerHTML=top+'<p class="empty">로그인 기능이 아직 연결되지 않았습니다.</p></article>';return}
- if(!F.known){$('main').innerHTML=top+'<p class="empty">불러오는 중입니다.</p></article>';return}
- if(!F.ready){$('main').innerHTML=top+'<p class="empty">로그인 서비스를 불러오지 못했습니다. 잠시 뒤에 새로고침해 주세요.</p></article>';return}
- if(F.user&&F.profErr==='permission-denied'){$('main').innerHTML=top+'<p class="empty">서버 권한 설정이 아직 안 되어 있어 프로필을 읽거나 저장할 수 없습니다. (운영자: Firebase 콘솔 → Firestore → 규칙에 README의 규칙을 게시해 주세요)</p></article>';return}
- if(!F.user||F.pendingNew){go('#');return}
- const p=F.prof||{},u=F.user,mail=u.email&&!u.email.endsWith('@users.example.com')?u.email:'아이디 '+(u.email||'').split('@')[0];
- $('main').innerHTML=top+`<p class="meta">${esc(mail)} · <a href="#user/${encodeURIComponent(u.uid)}">내 유저 페이지 보기</a></p>
-<h2 class="sec">프로필<span>유저 페이지에 공개됩니다</span></h2>
+/* 프로필 머리(마이 페이지·유저 페이지 공용) */
+const AVC=['#2f6f9f','#7a4fa0','#2e8a6a','#b0573a','#8a6d1f','#a03f6a','#3d5fae','#4f7a2e'];
+const avatar=(name,uid)=>{let h=0;for(const ch of String(uid||name))h=(h*31+ch.charCodeAt(0))>>>0;return `<span class="ava" style="background:${AVC[h%AVC.length]}" aria-hidden="true">${esc([...String(name||'?')][0]||'?')}</span>`};
+const profHead=(p,uid,extra)=>{const j=tsMs(p.joined);const tags=[...(p.cats||[]),...(p.genres||[])];
+ return `<header class="phead">${avatar(p.name,uid)}<div class="pinfo"><h2 class="pname">${esc(p.name||'이름 없음')}</h2>
+<p class="pbio">${p.bio?esc(p.bio):'자기소개가 없습니다.'}</p>
+<p class="pmeta">${j?new Date(j).toLocaleDateString('ko-KR')+' 가입':''}</p>
+${tags.length?`<p class="chipv">${tags.map(x=>`<span>${esc(x)}</span>`).join('')}</p>`:''}</div>${extra||''}</header>`};
+const ME_TABS=[['','홈'],['comments','댓글'],['history','본 기사']];
+/* 로그인이 필요한 내 페이지들 공통 확인 */
+function meGuard(title){document.title=title+' · 서브컬처 소식';const top='<article class="page"><h2 class="ptitle">'+title+'</h2>';
+ if(!FB.apiKey){$('main').innerHTML=top+'<p class="empty">로그인 기능이 아직 연결되지 않았습니다.</p></article>';return false}
+ if(!F.known){$('main').innerHTML=top+'<p class="empty">불러오는 중입니다.</p></article>';return false}
+ if(!F.ready){$('main').innerHTML=top+'<p class="empty">로그인 서비스를 불러오지 못했습니다. 잠시 뒤에 새로고침해 주세요.</p></article>';return false}
+ if(!F.user||F.pendingNew){go('#');return false}
+ return true}
+async function renderMe(tab){const tok=S.rt,stale=()=>tok!==S.rt;
+ if(!meGuard('마이 페이지'))return;
+ const p=F.prof||{name:myName()},u=F.user;tab=tab||'';
+ const side=`<nav class="gside" aria-label="마이 페이지 메뉴">${ME_TABS.map(([k,t])=>`<a href="#me${k?'/'+k:''}"${k===tab?' aria-current="page"':''}>${t}<span id="cnt_${k||'home'}"></span></a>`).join('')}</nav>`;
+ const sec=(id,t,more)=>`<section class="gsec"><h3 class="gh">${t}<span class="gc" id="${id}N"></span>${more?`<a class="gmore" href="${more}">전체 보기</a>`:''}</h3><div id="${id}"><p class="empty">불러오는 중입니다.</p></div></section>`;
+ const body=tab==='comments'?sec('meCmts','댓글'):tab==='history'?sec('meHist','본 기사')+'<p class="gpriv">본 기사는 나만 볼 수 있습니다.</p>':sec('meCmts','댓글','#me/comments')+sec('meHist','본 기사','#me/history');
+ $('main').innerHTML=`<article class="page mypage">${profHead(p,u.uid,`<p class="pacts"><a class="btn" href="#settings">프로필 고치기</a><a class="btn" href="#user/${encodeURIComponent(u.uid)}">남에게 보이는 모습</a></p>`)}
+<div class="glayout">${side}<div class="gmain">${body}</div></div></article>`;
+ const lim=tab?50:5;
+ try{const sn=await F.Fs.getDoc(F.Fs.doc(F.db,'history',u.uid));if(stale())return;const it=((sn.exists()&&sn.data().items)||[]).filter(x=>byId(x.id));
+  if($('meHistN'))$('meHistN').textContent='('+it.length+')';
+  if($('meHist'))$('meHist').innerHTML=it.length?`<ul class="hist">${it.slice(0,lim).map(x=>`<li><time>${ago(x.t)}</time><div><a href="#news/${encodeURIComponent(x.id)}">${byId(x.id).title}</a></div></li>`).join('')}</ul>${tab?'<p><button class="flag" id="clearHist">기록 모두 지우기</button></p>':''}`:'<p class="empty gempty">아직 본 기사가 없습니다.</p>'}
+ catch(e){if(stale())return;if($('meHist'))$('meHist').innerHTML='<p class="empty">기록을 불러오지 못했습니다. ('+esc(e.code||'')+')</p>'}
+ try{const rr=await userComments(u.uid);if(stale())return;if($('meCmtsN'))$('meCmtsN').textContent='('+rr.length+')';if($('meCmts'))$('meCmts').innerHTML=rr.length?cmtList(rr.slice(0,lim),true):'<p class="empty gempty">남긴 댓글이 없습니다.</p>'}
+ catch(e){if(stale())return;if($('meCmts'))$('meCmts').innerHTML='<p class="empty">댓글을 불러오지 못했습니다. ('+esc(e.code||'')+')</p>'}
+}
+function renderSettings(){
+ if(!meGuard('프로필 설정'))return;
+ const p=F.prof||{};
+ $('main').innerHTML=`<article class="page"><h2 class="ptitle">프로필 설정</h2><p class="meta">여기서 고친 내용은 내 유저 페이지에 공개됩니다.</p>
 <form id="profF" class="prof">
-<label>닉네임 (2~20자)<input id="pfName" maxlength="20" value="${esc(p.name||'')}" required></label>
+<label>닉네임 (2~20자)<input id="pfName" maxlength="20" autocomplete="nickname" value="${esc(p.name||'')}" required></label>
 <label>자기소개 (100자까지)<textarea id="pfBio" maxlength="100" rows="2">${esc(p.bio||'')}</textarea></label>
 <fieldset class="fs"><legend>좋아하는 분야</legend><div class="chips">${CATS.map(c=>chip('pfCat',c,(p.cats||[]).includes(c))).join('')}</div></fieldset>
 <fieldset class="fs"><legend>좋아하는 장르</legend><div class="chips">${GENRES.map(g=>chip('pfGen',g,(p.genres||[]).includes(g))).join('')}</div></fieldset>
 <p><button class="btn">저장</button><span id="pfMsg" class="empty" role="status"></span></p>
-</form>
-<h2 class="sec">본 기사 기록<span>로그인한 상태에서 연 기사 · 나만 볼 수 있음</span></h2><div id="meHist"><p class="empty">불러오는 중입니다.</p></div>
-<h2 class="sec">내 댓글</h2><div id="meCmts"><p class="empty">불러오는 중입니다.</p></div>
-<h2 class="sec">계정</h2><p><button class="btn" id="logout">로그아웃</button><button class="flag" id="withdraw">회원 탈퇴</button></p>
-${u.providerData.some(x=>x.providerId==='password')?'<label class="wd">탈퇴할 때 확인할 비밀번호<input id="wdPw" type="password" autocomplete="current-password"></label>':''}
-<p class="hint">탈퇴하면 계정, 프로필, 댓글, 본 기사 기록이 모두 지워지고 되돌릴 수 없습니다.</p></article>`;
-try{const s=await F.Fs.getDoc(F.Fs.doc(F.db,'history',u.uid));if(stale())return;const it=((s.exists()&&s.data().items)||[]).filter(x=>byId(x.id));
-  $('meHist').innerHTML=it.length?`<ul class="hist">${it.map(x=>`<li><time>${ago(x.t)}</time><div><a href="#news/${encodeURIComponent(x.id)}">${byId(x.id).title}</a></div></li>`).join('')}</ul><p><button class="flag" id="clearHist">기록 모두 지우기</button></p>`:'<p class="empty">아직 본 기사가 없습니다. 로그인한 상태에서 기사를 열면 여기에 쌓입니다.</p>'}
- catch(e){if(stale())return;$('meHist').innerHTML='<p class="empty">기록을 불러오지 못했습니다. ('+esc(e.code||'')+')</p>'}
- try{const r=await userComments(u.uid);if(stale())return;$('meCmts').innerHTML=cmtList(r,true)}catch(e){if(stale())return;$('meCmts').innerHTML='<p class="empty">댓글을 불러오지 못했습니다. ('+esc(e.code||'')+')</p>'}
-}
+</form></article>`}
+function renderAccount(){
+ if(!meGuard('계정'))return;
+ const u=F.user,pw=u.providerData.some(x=>x.providerId==='password'),g=u.providerData.some(x=>x.providerId==='google.com');
+ const mail=u.email&&!u.email.endsWith('@users.example.com')?u.email:'아이디 '+(u.email||'').split('@')[0];
+ $('main').innerHTML=`<article class="page"><h2 class="ptitle">계정</h2>
+<dl class="acct"><dt>로그인 이메일</dt><dd>${esc(mail)}</dd><dt>로그인 방법</dt><dd>${[pw?'이메일·비밀번호':'',g?'구글':''].filter(Boolean).join(', ')}</dd></dl>
+${pw&&u.email&&!u.email.endsWith('@users.example.com')?'<h2 class="sec">비밀번호</h2><p><button class="btn" id="pwMail">비밀번호 바꾸는 메일 받기</button><span id="pwMsg" class="empty" role="status"></span></p>':''}
+<h2 class="sec">로그아웃</h2><p><button class="btn" id="logout">로그아웃</button></p>
+<h2 class="sec">회원 탈퇴</h2>
+${pw?'<label class="wd">탈퇴할 때 확인할 비밀번호<input id="wdPw" type="password" autocomplete="current-password"></label>':''}
+<p><button class="flag" id="withdraw">회원 탈퇴</button></p>
+<p class="hint">탈퇴하면 계정, 프로필, 댓글, 본 기사 기록이 모두 지워지고 되돌릴 수 없습니다.</p></article>`}
 document.addEventListener('submit',async e=>{if(e.target.id!=='profF')return;e.preventDefault();
  const name=$('pfName').value.trim(),msg=$('pfMsg');
  if(!validNick(name)){msg.textContent='닉네임은 2~20자로 적어 주세요.';return}
@@ -762,12 +824,8 @@ async function renderUser(uid){const tok=S.rt,stale=()=>tok!==S.rt;
  }
  const mine=F.user&&F.user.uid===uid,j=tsMs(p.joined);
  document.title=p.name+' · 서브컬처 소식';
- $('main').innerHTML=top+`<p class="kicker"><b>유저</b>${j?new Date(j).toLocaleDateString('ko-KR')+' 가입':''}</p>
-<h2 class="ptitle">${esc(p.name)}</h2>
-<p class="meta">${noProf?'아직 프로필을 만들지 않은 사용자입니다.':p.bio?esc(p.bio):'자기소개가 없습니다.'}${mine?' · <a href="#me">프로필 고치기</a>':''}</p>
-${noProf?'':`<h2 class="sec">좋아하는 분야</h2>${chipView(p.cats)}
-<h2 class="sec">좋아하는 장르</h2>${chipView(p.genres)}`}
-<h2 class="sec">댓글 기록</h2>${r?cmtList(r,false):'<p class="empty">댓글을 불러오지 못했습니다. ('+esc(cerr&&cerr.code||'')+')</p>'}</article>`;
+ $('main').innerHTML=`<article class="page mypage">${profHead(noProf?{...p,bio:'아직 프로필을 만들지 않은 사용자입니다.'}:p,uid,mine?'<p class="pacts"><a class="btn" href="#settings">프로필 고치기</a></p>':'')}
+<section class="gsec"><h3 class="gh">댓글<span class="gc">${r?'('+r.length+')':''}</span></h3>${r?(r.length?cmtList(r,false):'<p class="empty gempty">남긴 댓글이 없습니다.</p>'):'<p class="empty">댓글을 불러오지 못했습니다. ('+esc(cerr&&cerr.code||'')+')</p>'}</section></article>`;
 }
 
 document.addEventListener('click',async e=>{
@@ -776,10 +834,11 @@ document.addEventListener('click',async e=>{
  if(!F.ready)return;
  if(b.id==='cpost'){const t=$('ctext').value.trim();if(!t)return;b.disabled=true;
   try{await F.Fs.addDoc(F.Fs.collection(F.db,'comments'),{aid:F.aid,uid:F.user.uid,name:myName(),text:t,ts:F.Fs.serverTimestamp()});$('ctext').value=''}catch(x){alert('댓글을 올리지 못했습니다. '+errText(x))}b.disabled=false}
- else if(b.dataset.cdel&&confirm('이 댓글을 지울까요?')){try{await F.Fs.deleteDoc(F.Fs.doc(F.db,'comments',b.dataset.cdel));if(location.hash==='#me')renderMe()}catch(x){alert('삭제하지 못했습니다. '+errText(x))}}
+ else if(b.dataset.cdel&&confirm('이 댓글을 지울까요?')){try{await F.Fs.deleteDoc(F.Fs.doc(F.db,'comments',b.dataset.cdel));if(location.hash.startsWith('#me'))route()}catch(x){alert('삭제하지 못했습니다. '+errText(x))}}
  else if(b.id==='logout'){await F.Au.signOut(F.auth);location.hash='#'}
  else if(b.id==='withdraw')withdraw();
- else if(b.id==='clearHist'&&confirm('본 기사 기록을 모두 지울까요?')){await F.Fs.setDoc(F.Fs.doc(F.db,'history',F.user.uid),{items:[]}).catch(()=>{});renderMe()}
+ else if(b.id==='clearHist'&&confirm('본 기사 기록을 모두 지울까요?')){await F.Fs.setDoc(F.Fs.doc(F.db,'history',F.user.uid),{items:[]}).catch(()=>{});route()}
+ else if(b.id==='pwMail'){try{await F.Au.sendPasswordResetEmail(F.auth,F.user.email);$('pwMsg').textContent=' '+F.user.email+' 로 메일을 보냈습니다. 스팸함도 확인해 주세요.'}catch(x){$('pwMsg').textContent=' '+errText(x)}}
 });
 function renderArticle(id){
  const i=byId(id);
@@ -827,8 +886,8 @@ document.addEventListener('click',e=>{
  else if(t.dataset.close){$(t.dataset.close).close()}
 });
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&!(d.id==='login'&&F.pendingNew))d.close()}));
-$('logdate').innerHTML='2026년 12월 22일 저녁: 이메일로 가입하면 인증 메일이 가고, 메일 속 링크를 눌러야 로그인할 수 있게 했습니다. 로그인 화면에 「비밀번호를 잊었어요」를 넣어 비밀번호를 메일로 새로 정할 수 있게 했습니다. 가입은 이메일로만 받습니다.<br>2026년 12월 22일 오후: 분야 페이지의 「첫 화면으로」 링크를 없앴습니다. 로그인하지 않은 채 마이 페이지로 가면 첫 화면으로 돌아가게 했습니다. 로그인 칸에 닉네임이나 한글을 넣으면 무엇이 틀렸는지 알려 주게 했습니다. 가입할 때 브라우저가 닉네임 대신 이메일(아이디)을 저장하게 고쳤습니다.<br>2026년 12월 22일: 로그인·가입 화면에서 구글 버튼을 아래에 길게 놓았습니다. 각 페이지의 "첫 화면" 같은 돌아가기 링크를 없애고, 맨 위 「서브컬처 소식」을 누르면 첫 화면으로 가게 했습니다. 휴대폰에서 맨 위 버튼 글자가 두 줄로 깨지던 것도 고쳤습니다.<br>같은 날: 로그인과 가입을 창 대신 별도 페이지(#login, #signup, #welcome)로 옮겼습니다. 프로필이 없거나 읽을 수 없는 사용자도 댓글 이름을 누르면 유저 페이지가 뜨게 고쳤습니다.<br>같은 날: 코드 리뷰로 찾은 문제를 고쳤습니다. 로그인 창을 실수로 닫으면 새 계정이 지워지던 문제, 댓글 삭제 버튼의 보안 문제, 탈퇴 중 실패하면 데이터만 지워지던 문제, 잘못된 주소에서 화면이 멈추던 문제 등입니다.<br>같은 날: 화면 아래에 운영자 연락처와 개인정보처리방침 링크를 담은 하단 바를 넣었습니다.<br>같은 날: 가입을 두 단계(아이디와 동의 → 닉네임과 비밀번호)로 나누고 만 14세 이상 확인을 체크박스로 받게 했습니다. 마이 페이지(프로필, 본 기사 기록, 내 댓글, 탈퇴)와 유저 페이지(좋아하는 분야·장르, 댓글 기록)를 붙였습니다.<br>같은 날: 남은 소식 19건의 출처를 공식 계정과 예매처로 더 바꿨습니다. 남은 4건도 공식 출처로 바꿔 87건 모두 공식 출처입니다.<br>2026년 12월 21일 밤: 출처를 공식 X 게시글과 공식 유튜브 채널로 바꿨습니다(58건). 게임 소식 몇 건은 공식 게시글과 다른 내용을 바로잡았습니다.<br>같은 날: 상단바에 로그인 버튼을 넣고, 구글·이메일·아이디 로그인과 기사 댓글을 붙였습니다(Firebase). 글 읽기는 로그인 없이 되고 댓글 쓰기만 로그인이 필요합니다.<br>같은 날: 카드를 누르면 팝업 대신 기사 페이지(#news/…)가 열리게 바꿨습니다. 만화 분야에서 주요 뉴스와 겹친 카드가 빠지던 문제를 고치고, 림버스 컴퍼니 카드 3건의 사진을 넣었습니다.<br>2026년 12월 21일: 새 소식 10건을 넣고 2건을 고쳤습니다. 모두 37건입니다.<br>같은 날: 음악 소식 3건을 더 넣어 모두 40건입니다.<br>같은 날: 날짜가 정해지지 않은 소식도 넣을 수 있게 하고, 장송의 프리렌 3기 소식을 더해 모두 41건입니다.<br>같은 날: 중요도 표시를 없애고, 헤드라인을 최근 소식으로 바꾸고, 애니 소식 12건을 더해 모두 53건입니다.<br>같은 날: 점프 페스타 2027 발표를 중심으로 20건을 더해 모두 73건입니다.<br>같은 날: 국내 행사와 공연, 게임, 점프 외 애니 14건을 더해 모두 87건입니다.<br>2026년 11월 30일: 화면을 뉴스형으로 바꿨습니다. 위에 주요 뉴스, 아래에 분야별로 옆으로 넘기는 사진 카드가 놓이고, 카드를 누르면 기사가 열립니다. 일정은 별도 창으로 옮겼습니다. 사진은 원문 사이트 이미지를 불러옵니다.<br>같은 날: 첫 화면은 분야마다 5개까지만 보이고, 더보기를 누르면 분야별 페이지로 넘어가게 바꿨습니다.<br>같은 날: 공식 X 계정 14개를 연결된 브라우저로 직접 확인해 새 소식 5건을 넣고 기존 6건을 고쳤습니다. 모두 27건입니다.<br>그 이전: 소식 7건을 수동 입력했습니다.';
-addEventListener('hashchange',route);route();loginBtn();fbInit().catch(()=>{F.known=true;if(location.hash==='#me'||location.hash.startsWith('#user/'))route();const b=$('cmt');if(b)b.innerHTML='<p class="empty">로그인 서비스를 불러오지 못했습니다.</p>'});
+$('logdate').innerHTML='2026년 12월 22일 밤: 로그인하면 오른쪽 위 내 이름을 눌러 마이 페이지, 프로필 설정, 계정, 로그아웃을 고르는 메뉴가 열립니다. 마이 페이지를 프로필 카드와 왼쪽 메뉴(홈·댓글·본 기사)로 새로 꾸미고, 유저 페이지도 같은 모양으로 맞췄습니다.<br>2026년 12월 22일 저녁: 이메일로 가입하면 인증 메일이 가고, 메일 속 링크를 눌러야 로그인할 수 있게 했습니다. 로그인 화면에 「비밀번호를 잊었어요」를 넣어 비밀번호를 메일로 새로 정할 수 있게 했습니다. 가입은 이메일로만 받습니다.<br>2026년 12월 22일 오후: 분야 페이지의 「첫 화면으로」 링크를 없앴습니다. 로그인하지 않은 채 마이 페이지로 가면 첫 화면으로 돌아가게 했습니다. 로그인 칸에 닉네임이나 한글을 넣으면 무엇이 틀렸는지 알려 주게 했습니다. 가입할 때 브라우저가 닉네임 대신 이메일(아이디)을 저장하게 고쳤습니다.<br>2026년 12월 22일: 로그인·가입 화면에서 구글 버튼을 아래에 길게 놓았습니다. 각 페이지의 "첫 화면" 같은 돌아가기 링크를 없애고, 맨 위 「서브컬처 소식」을 누르면 첫 화면으로 가게 했습니다. 휴대폰에서 맨 위 버튼 글자가 두 줄로 깨지던 것도 고쳤습니다.<br>같은 날: 로그인과 가입을 창 대신 별도 페이지(#login, #signup, #welcome)로 옮겼습니다. 프로필이 없거나 읽을 수 없는 사용자도 댓글 이름을 누르면 유저 페이지가 뜨게 고쳤습니다.<br>같은 날: 코드 리뷰로 찾은 문제를 고쳤습니다. 로그인 창을 실수로 닫으면 새 계정이 지워지던 문제, 댓글 삭제 버튼의 보안 문제, 탈퇴 중 실패하면 데이터만 지워지던 문제, 잘못된 주소에서 화면이 멈추던 문제 등입니다.<br>같은 날: 화면 아래에 운영자 연락처와 개인정보처리방침 링크를 담은 하단 바를 넣었습니다.<br>같은 날: 가입을 두 단계(아이디와 동의 → 닉네임과 비밀번호)로 나누고 만 14세 이상 확인을 체크박스로 받게 했습니다. 마이 페이지(프로필, 본 기사 기록, 내 댓글, 탈퇴)와 유저 페이지(좋아하는 분야·장르, 댓글 기록)를 붙였습니다.<br>같은 날: 남은 소식 19건의 출처를 공식 계정과 예매처로 더 바꿨습니다. 남은 4건도 공식 출처로 바꿔 87건 모두 공식 출처입니다.<br>2026년 12월 21일 밤: 출처를 공식 X 게시글과 공식 유튜브 채널로 바꿨습니다(58건). 게임 소식 몇 건은 공식 게시글과 다른 내용을 바로잡았습니다.<br>같은 날: 상단바에 로그인 버튼을 넣고, 구글·이메일·아이디 로그인과 기사 댓글을 붙였습니다(Firebase). 글 읽기는 로그인 없이 되고 댓글 쓰기만 로그인이 필요합니다.<br>같은 날: 카드를 누르면 팝업 대신 기사 페이지(#news/…)가 열리게 바꿨습니다. 만화 분야에서 주요 뉴스와 겹친 카드가 빠지던 문제를 고치고, 림버스 컴퍼니 카드 3건의 사진을 넣었습니다.<br>2026년 12월 21일: 새 소식 10건을 넣고 2건을 고쳤습니다. 모두 37건입니다.<br>같은 날: 음악 소식 3건을 더 넣어 모두 40건입니다.<br>같은 날: 날짜가 정해지지 않은 소식도 넣을 수 있게 하고, 장송의 프리렌 3기 소식을 더해 모두 41건입니다.<br>같은 날: 중요도 표시를 없애고, 헤드라인을 최근 소식으로 바꾸고, 애니 소식 12건을 더해 모두 53건입니다.<br>같은 날: 점프 페스타 2027 발표를 중심으로 20건을 더해 모두 73건입니다.<br>같은 날: 국내 행사와 공연, 게임, 점프 외 애니 14건을 더해 모두 87건입니다.<br>2026년 11월 30일: 화면을 뉴스형으로 바꿨습니다. 위에 주요 뉴스, 아래에 분야별로 옆으로 넘기는 사진 카드가 놓이고, 카드를 누르면 기사가 열립니다. 일정은 별도 창으로 옮겼습니다. 사진은 원문 사이트 이미지를 불러옵니다.<br>같은 날: 첫 화면은 분야마다 5개까지만 보이고, 더보기를 누르면 분야별 페이지로 넘어가게 바꿨습니다.<br>같은 날: 공식 X 계정 14개를 연결된 브라우저로 직접 확인해 새 소식 5건을 넣고 기존 6건을 고쳤습니다. 모두 27건입니다.<br>그 이전: 소식 7건을 수동 입력했습니다.';
+addEventListener('hashchange',route);route();loginBtn();fbInit().catch(()=>{F.known=true;if(MEP(location.hash)||location.hash.startsWith('#user/'))route();const b=$('cmt');if(b)b.innerHTML='<p class="empty">로그인 서비스를 불러오지 못했습니다.</p>'});
 </script>
 </body>
 </html>
