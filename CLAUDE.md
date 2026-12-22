@@ -18,7 +18,7 @@
   필드: id, img, date(YYYY-MM-DD / YYYY-MM / YYYY / 빈칸), end, pub(발표일), cat(애니/만화/게임/음악/행사), imp, title, sum, src, type('공식'), lang, url.
 - 라우팅(해시): `#anime` 등 분야별, `#news/<id>`, `#me`·`#me/comments`·`#me/history`(마이 페이지, 갤로그식 왼쪽 메뉴), `#settings`(프로필 설정), `#account`(계정: 비밀번호 메일, 로그아웃, 탈퇴), `#user/<uid>`(유저 페이지), `#privacy`, 로그인·가입 페이지들.
 - 로그인: Firebase v10.12.2(gstatic에서 import). 이메일·비밀번호(아이디만 적으면 `@users.example.com`을 붙임)와 Google 팝업을 쓴다.
-  Firestore 컬렉션은 `comments`, `users/{uid}`, `history/{uid}`이다.
+  Firestore 컬렉션은 `comments`, `users/{uid}`(photo: 192px JPEG data URL), `history/{uid}`, `reactions/{cid}_{uid}`(aid,cid,uid,v=1|-1, 댓글 공감)이다. 댓글의 이름·사진은 저장된 name이 아니라 users 문서에서 지금 값을 읽어 보여 준다.
 - 가입 흐름:
   - 이메일 가입: 1단계 이메일과 동의 체크(개인정보, 만 14세 이상) → 2단계 닉네임과 비밀번호. 새 가입은 이메일만 받는다(예전 아이디 계정 로그인은 유지).
   - 이메일 인증: 가입 직후 인증 메일(링크)을 보내고, 인증 전에는 로그인을 막는다(`needVerify`). 로그인 화면에 「인증 메일 다시 보내기」「비밀번호를 잊었어요」(재설정 메일)가 있다. 6자리 코드 방식은 메일 서버가 필요해서 안 했다.
@@ -34,5 +34,5 @@
 - 휴대폰 너비(320~390px)에서 가로 스크롤이 생기지 않는지 확인한다.
 
 ## 남은 일 (2026-12-21 기준)
-- Firestore 규칙은 2026-12-21에 게시됨(REST로 확인: comments·users 공개 읽기 가능, history는 비로그인 거부).
+- Firestore 규칙: 2026-12-22에 reactions 규칙을 README에 추가함. 운영자가 다시 게시해야 공감이 동작한다.
 - 실제 Firebase에서 가입, 댓글, 탈퇴를 시험해 본 적이 아직 없다.

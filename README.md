@@ -39,7 +39,7 @@
 
 1. Firebase 콘솔의 **Authentication → 로그인 방법**에서 `이메일/비밀번호`와 `Google`을 켭니다.
 2. **Authentication → 설정 → 승인된 도메인**에 `<아이디>.github.io`를 넣습니다.
-3. **Firestore Database → 규칙**에 아래 내용을 붙여 넣고 게시합니다. 이번에 마이 페이지와 유저 페이지가 생겨서 `users`와 `history` 규칙이 새로 필요합니다.
+3. **Firestore Database → 규칙**에 아래 내용을 붙여 넣고 게시합니다. 댓글 공감 기능 때문에 `reactions` 규칙이 새로 들어갔습니다. 바뀔 때마다 전체를 다시 붙여 넣고 게시하세요.
 
 ```
 rules_version = '2';
@@ -70,6 +70,21 @@ service cloud.firestore {
         && request.resource.data.name.size() >= 2
         && request.resource.data.name.size() <= 20;
       allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+    // 댓글 공감(좋아요·싫어요): 누구나 개수를 보고, 로그인한 본인 것만 달고 바꾸고 지움
+    match /reactions/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['aid','cid','uid','v'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.cid is string
+        && request.resource.data.cid.size() <= 40
+        && request.resource.data.aid is string
+        && request.resource.data.aid.size() <= 40
+        && id == request.resource.data.cid + '_' + request.auth.uid
+        && request.resource.data.v in [1, -1]
+        && exists(/databases/$(database)/documents/comments/$(request.resource.data.cid));
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }
     // 본 기사 기록: 본인만 읽고 씀
     match /history/{uid} {
